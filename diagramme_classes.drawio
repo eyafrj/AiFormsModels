@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel dx="3027" dy="923" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="2" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Role" vertex="1">
+      <mxGeometry height="80" width="180" x="-70" y="40" as="geometry" />
+    </mxCell>
+    <mxCell id="3" parent="2" style="text;align=left;spacingLeft=4;" value="+ nom : String&#xa;+ description : String" vertex="1">
+      <mxGeometry height="54" width="180" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="4" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="User" vertex="1">
+      <mxGeometry height="220" width="220" x="250" y="20" as="geometry" />
+    </mxCell>
+    <mxCell id="5" parent="4" style="text;align=left;spacingLeft=4;" value="+ nom : String&#xa;+ prenom : String&#xa;+ email : String&#xa;+ password : String&#xa;+ adresse : String&#xa;+ phone : Number&#xa;+ isActive : Boolean&#xa;+ googleId : String&#xa;+ resetPasswordToken : String&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="194" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="6" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Admin" vertex="1">
+      <mxGeometry height="50" width="180" x="-20" y="340" as="geometry" />
+    </mxCell>
+    <mxCell id="7" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Employee" vertex="1">
+      <mxGeometry height="200" width="220" x="600" y="30" as="geometry" />
+    </mxCell>
+    <mxCell id="8" parent="7" style="text;align=left;spacingLeft=4;" value="+ salaire : Number&#xa;+ typeContrat : String&#xa;+ service : String&#xa;+ departement : String&#xa;+ poste : String&#xa;+ performance : Number&#xa;+ tauxObjectifs : Number&#xa;+ heuresSup : Boolean&#xa;+ dateDebutPoste : Date" vertex="1">
+      <mxGeometry height="174" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="9" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Manager" vertex="1">
+      <mxGeometry height="200" width="220" x="510" y="384" as="geometry" />
+    </mxCell>
+    <mxCell id="10" parent="9" style="text;align=left;spacingLeft=4;" value="+ departement : String&#xa;+ niveauHierarchique : String&#xa;+ budgetGere : Number&#xa;+ objectifs : String&#xa;+ equipe : Employee[]&#xa;+ performance : Number&#xa;+ tauxObjectifs : Number&#xa;+ heuresSup : Boolean&#xa;+ dateDebutPoste : Date" vertex="1">
+      <mxGeometry height="174" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="11" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Conge" vertex="1">
+      <mxGeometry height="220" width="220" x="970" y="0" as="geometry" />
+    </mxCell>
+    <mxCell id="12" parent="11" style="text;align=left;spacingLeft=4;" value="+ type : String&#xa;+ dateDebut : Date&#xa;+ dateFin : Date&#xa;+ dureeJours : Number&#xa;+ dureeHeures : Number&#xa;+ statut : String&#xa;+ motif : String&#xa;+ justifie : Boolean&#xa;+ commentaireRH : String&#xa;+ dateValidation : Date&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="194" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="13" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Autorisation" vertex="1">
+      <mxGeometry height="220" width="220" x="100" y="620" as="geometry" />
+    </mxCell>
+    <mxCell id="14" parent="13" style="text;align=left;spacingLeft=4;" value="+ typeUtilisateur : String&#xa;+ actionDemandee : String&#xa;+ scoreIA : Number&#xa;+ recommandationIA : String&#xa;+ statut : String&#xa;+ bloquee : Boolean&#xa;+ archivee : Boolean&#xa;+ vue : Boolean&#xa;+ confirmee : Boolean&#xa;+ snapshotEmployee : Object&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="194" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="15" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Reclamation" vertex="1">
+      <mxGeometry height="180" width="200" x="20" y="300" as="geometry" />
+    </mxCell>
+    <mxCell id="16" parent="15" style="text;align=left;spacingLeft=4;" value="+ type : String&#xa;+ statut : String&#xa;+ demission : Object&#xa;+ salaire : Object&#xa;+ conge : Object&#xa;+ teletravail : Object&#xa;+ formation : Object&#xa;+ commentaireRH : String&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="154" width="200" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="17" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Enquete" vertex="1">
+      <mxGeometry height="200" width="220" x="780" y="310" as="geometry" />
+    </mxCell>
+    <mxCell id="18" parent="17" style="text;align=left;spacingLeft=4;" value="+ titre : String&#xa;+ description : String&#xa;+ statut : String&#xa;+ cible : String&#xa;+ questions : Array&#xa;+ anonyme : Boolean&#xa;+ dateDebut : Date&#xa;+ dateFin : Date&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="174" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="19" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Reponse" vertex="1">
+      <mxGeometry height="220" width="220" x="1080" y="300" as="geometry" />
+    </mxCell>
+    <mxCell id="20" parent="19" style="text;align=left;spacingLeft=4;" value="+ reponses : Array&#xa;+ scores : Object&#xa;+ niveauRisque : String&#xa;+ actionsRapides : Array&#xa;+ actionsStructurelles : Array&#xa;+ simulationImpact : String&#xa;+ statut : String&#xa;+ dateReponse : Date&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="194" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="21" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="ResultatEnquete" vertex="1">
+      <mxGeometry height="220" width="220" x="770" y="600" as="geometry" />
+    </mxCell>
+    <mxCell id="22" parent="21" style="text;align=left;spacingLeft=4;" value="+ nbRepondants : Number&#xa;+ tauxReponse : Number&#xa;+ scoresMoyens : Object&#xa;+ repartitionRisque : Object&#xa;+ parDepartement : Array&#xa;+ actionsRapides : Array&#xa;+ simulationImpact : String&#xa;+ dernierCalcul : Date&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="194" width="220" y="26" as="geometry" />
+    </mxCell>
+    <mxCell id="23" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;" value="Notification" vertex="1">
+      <mxGeometry height="160" width="220" x="390" y="670" as="geometry" />
+    </mxCell>
+    <mxCell id="24" parent="23" style="text;align=left;spacingLeft=4;" value="+ type : String&#xa;+ title : String&#xa;+ message : String&#xa;+ isRead : Boolean&#xa;+ metadata : Object&#xa;+ createdAt : Date" vertex="1">
+      <mxGeometry height="134" width="220" y="26" as="geometry" />
+    </mxCell>
+
+    <mxCell id="30" edge="1" parent="1" source="4" style="endArrow=none;" target="2" value="posséder">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="31" connectable="0" parent="30" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint y="-12" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="32" connectable="0" parent="30" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint y="-15" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="33" edge="1" parent="1" source="6" style="endArrow=block;endFill=0;edgeStyle=orthogonalEdgeStyle;" target="4" value="">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="36" edge="1" parent="1" source="7" style="endArrow=block;endFill=0;edgeStyle=orthogonalEdgeStyle;" target="4" value="">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="39" edge="1" parent="1" source="9" style="endArrow=block;endFill=0;edgeStyle=orthogonalEdgeStyle;" target="4" value="">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="42" edge="1" parent="1" source="9" style="endArrow=open;endFill=0;" target="7" value="gérer">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="43" connectable="0" parent="42" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint x="-9" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="44" connectable="0" parent="42" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="-21" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="45" edge="1" parent="1" source="7" style="endArrow=none;" target="11" value="demander">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="46" connectable="0" parent="45" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint x="-5" y="-13" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="47" connectable="0" parent="45" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="-5" y="-7" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="48" edge="1" parent="1" source="7" style="endArrow=none;" target="13" value="soumettre">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="49" connectable="0" parent="48" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint x="17" y="-18" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="50" connectable="0" parent="48" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="13" y="8" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="51" edge="1" parent="1" source="13" style="endArrow=none;" target="15" value="générer">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="52" connectable="0" parent="51" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint x="13" y="5" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="53" connectable="0" parent="51" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="12" y="-4" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="54" edge="1" parent="1" source="6" style="endArrow=none;" target="17" value="créer">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="55" connectable="0" parent="54" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint y="-14" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="56" connectable="0" parent="54" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="1" y="-15" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="57" edge="1" parent="1" source="17" style="endArrow=none;" target="19" value="contenir">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="58" connectable="0" parent="57" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="59" connectable="0" parent="57" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="-12" y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="60" edge="1" parent="1" source="17" style="endArrow=none;" target="21" value="produire">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="61" connectable="0" parent="60" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint x="14" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="62" connectable="0" parent="60" style="resizable=0;html=1;" value="1" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint x="6" y="-7" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="66" edge="1" parent="1" source="7" style="endArrow=none;" target="19" value="répondre">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="67" connectable="0" parent="66" style="resizable=0;html=1;" value="1..1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="68" connectable="0" parent="66" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+
+    <mxCell id="63" edge="1" parent="1" source="6" style="endArrow=none;" target="23" value="recevoir">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="64" connectable="0" parent="63" style="resizable=0;html=1;" value="1..1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="65" connectable="0" parent="63" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="69" edge="1" parent="1" source="9" style="endArrow=none;" target="23" value="recevoir">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="70" connectable="0" parent="69" style="resizable=0;html=1;" value="1..1" vertex="1">
+      <mxGeometry relative="1" x="-0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+    <mxCell id="71" connectable="0" parent="69" style="resizable=0;html=1;" value="0..*" vertex="1">
+      <mxGeometry relative="1" x="0.8" as="geometry"><mxPoint y="-10" as="offset" /></mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>
