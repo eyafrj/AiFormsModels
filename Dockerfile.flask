@@ -1,0 +1,36 @@
+# ── Image de base Python ─────────────────────────────────────────
+FROM python:3.11-slim
+
+# Dossier de travail
+WORKDIR /app
+
+# ── Installer les dépendances système ────────────────────────────
+# slim n'a pas gcc → nécessaire pour certaines libs Python
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── Copier requirements en premier (cache Docker) ────────────────
+COPY requirements.txt .
+
+# ── Installer les dépendances Python ─────────────────────────────
+RUN pip install --no-cache-dir -r requirements.txt
+
+# ── Copier les fichiers Flask ─────────────────────────────────────
+COPY flask_api.py .
+COPY scoring_engine.py .
+
+# ── Copier les modèles IA ─────────────────────────────────────────
+# Les fichiers .pkl contiennent les modèles entraînés
+COPY model.pkl .
+COPY model_config.json .
+COPY scoring_config.json .
+
+# Copier scoring_models.pkl s'il existe
+COPY scoring_models.pkl* ./
+
+# ── Exposer le port 5000 ──────────────────────────────────────────
+EXPOSE 5000
+
+# ── Démarrer Flask ────────────────────────────────────────────────
+CMD ["python", "flask_api.py"]

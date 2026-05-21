@@ -7,5 +7,6 @@ router.post('/soumettre',                    protect, ctrl.soumettre);
 router.get('/mes-reponses',                  protect, ctrl.getMesReponses);
 router.get('/deja-repondu/:enqueteId',       protect, ctrl.dejaRepondu);
 router.get('/enquete/:enqueteId',            protect, authorize('admin', 'superadmin', 'manager'), ctrl.getReponsesEnquete);
+router.post('/recalculer/:reponseId',        protect, authorize('admin', 'superadmin', 'manager'), ctrl.recalculerScores);
 
 module.exports = router;

@@ -7,10 +7,14 @@ from scoring_engine import (
     calculer_scores,
     detecter_anomalies,
     generer_recommandations,
-    determiner_niveau_risque
+    determiner_niveau_risque,
+    DIMS_INVERSES_AFFICHAGE
 )
+from chatbot.chatbot_engine import repondre
 
 app = Flask(__name__)
+app.json.ensure_ascii = False
+app.json.sort_keys = False
 CORS(app)
 
 # ─────────────────────────────────────────────
@@ -215,18 +219,36 @@ def predict_scores():
         # 1. Calculer les 5 scores via modèles ML
         scores, textes_libres = calculer_scores(reponses, data.get('profil_employe'))
 
-        # 2. Détecter les anomalies
-        anomalies = detecter_anomalies(reponses)
+        # 2. Détecter les anomalies en utilisant les scores déjà calculés
+        scores_dept = data.get('scores_dept')  # moyennes du département {engagement: x, ...}
+        anomalies = detecter_anomalies(reponses, scores, scores_dept)
 
-        # 3. Générer les recommandations
-        actions_rapides, actions_structurelles, simulation = generer_recommandations(scores)
+        # 5. Inverser les scores stress/risque_depart pour l'affichage
+        scores_affichage = {
+            k: round(100 - v, 1) if k in DIMS_INVERSES_AFFICHAGE else v
+            for k, v in scores.items()
+        }
 
-        # 4. Déterminer le niveau de risque
-        niveau_risque = determiner_niveau_risque(scores)
+        # 3. Générer les recommandations avec les scores AFFICHAGE
+        profil_employe = data.get('profil_employe')
+        historique     = data.get('historique', [])
+        try:
+            actions_rapides, actions_structurelles, simulation = generer_recommandations(
+                scores_affichage, profil_employe, historique, reponses
+            )
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            actions_rapides       = ["Voir les résultats avec le RH"]
+            actions_structurelles = ["Suivi à planifier"]
+            simulation            = ""
+
+        # 4. Déterminer le niveau de risque avec les scores AFFICHAGE
+        niveau_risque = determiner_niveau_risque(scores_affichage)
 
         return jsonify({
             "success":              True,
-            "scores":               scores,
+            "scores":               scores_affichage,
             "niveauRisque":         niveau_risque,
             "anomalies":            anomalies,
             "actionsRapides":       actions_rapides,
@@ -236,7 +258,29 @@ def predict_scores():
         })
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+# ─────────────────────────────────────────────
+# CHATBOT
+# ─────────────────────────────────────────────
+@app.route("/chatbot", methods=["POST"])
+def chatbot():
+    try:
+        data       = request.json
+        question   = data.get('question', '').strip()
+        historique = data.get('historique', [])
+
+        if not question:
+            return jsonify({'success': False, 'error': 'Question vide'}), 400
+
+        reponse = repondre(question, historique)
+        return jsonify({'success': True, 'reponse': reponse})
+
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 
 # ─────────────────────────────────────────────
@@ -254,4 +298,4 @@ def health():
 # RUN
 # ─────────────────────────────────────────────
 if __name__ == "__main__":
-    app.run(port=5000, debug=True)
+    app.run(port=5000, debug=False)

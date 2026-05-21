@@ -4,6 +4,8 @@ const ctrl    = require('../controllers/Enquete.Controller');
 const { protect, authorize } = require('../midellware/auth');
 
 // Admin/SuperAdmin — gestion complète
+router.get('/meta/departements',  protect, authorize('admin', 'superadmin'), ctrl.getDepartementsServices);
+router.get('/meta/postes',        protect, authorize('admin', 'superadmin'), ctrl.getPostes);
 router.post('/',                protect, authorize('admin', 'superadmin'), ctrl.creerEnquete);
 router.get('/',                 protect, authorize('admin', 'superadmin'), ctrl.getToutesEnquetes);
 router.get('/actives',          protect,                                   ctrl.getEnquetesActives);

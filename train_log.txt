@@ -1,0 +1,76 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Device : cpu
+Dataset : 1019 phrases
+dimension
+stress              186
+engagement          181
+risque_depart       181
+management          168
+satisfaction        156
+fit_organisation    147
+Name: count, dtype: int64
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 11241.45it/s]
+[transformers] [1mCamembertModel LOAD REPORT[0m from: camembert-base
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+── Entraînement ──────────────────────────────────────────
+Epoch 1/10 → Loss: 0.0908 | MAE: 22.68/100
+  ✅ Meilleur modèle sauvegardé (MAE: 22.68)
+Epoch 2/10 → Loss: 0.0381 | MAE: 11.61/100
+  ✅ Meilleur modèle sauvegardé (MAE: 11.61)
+Epoch 3/10 → Loss: 0.0142 | MAE: 8.56/100
+  ✅ Meilleur modèle sauvegardé (MAE: 8.56)
+Epoch 4/10 → Loss: 0.0085 | MAE: 8.15/100
+  ✅ Meilleur modèle sauvegardé (MAE: 8.15)
+Epoch 5/10 → Loss: 0.0058 | MAE: 7.37/100
+  ✅ Meilleur modèle sauvegardé (MAE: 7.37)
+Epoch 6/10 → Loss: 0.0049 | MAE: 7.24/100
+  ✅ Meilleur modèle sauvegardé (MAE: 7.24)
+Epoch 7/10 → Loss: 0.0039 | MAE: 6.85/100
+  ✅ Meilleur modèle sauvegardé (MAE: 6.85)
+Epoch 8/10 → Loss: 0.0034 | MAE: 6.69/100
+  ✅ Meilleur modèle sauvegardé (MAE: 6.69)
+Epoch 9/10 → Loss: 0.0034 | MAE: 6.66/100
+  ✅ Meilleur modèle sauvegardé (MAE: 6.66)
+Epoch 10/10 → Loss: 0.0029 | MAE: 6.38/100
+  ✅ Meilleur modèle sauvegardé (MAE: 6.38)
+
+✅ Entraînement terminé — Meilleur MAE: 6.38/100
+
+── Test sur phrases exemples ─────────────────────────────
+  'Je suis très stressé et épuisé'
+  → Score : 88.5/100
+
+  'Je gère bien mon stress au quotidien'
+  → Score : 10.8/100
+
+  'Je suis passionné par mon travail'
+  → Score : 86.4/100
+
+  'Je n'ai plus aucune motivation'
+  → Score : 54.9/100
+
+  'Je pense souvent à quitter l'entreprise'
+  → Score : 86.3/100
+
+  'Je suis fidèle à cette entreprise'
+  → Score : 11.2/100
+
+  'Mon manager m'écoute et me soutient'
+  → Score : 88.5/100
+
+  'Mon manager est injuste et partial'
+  → Score : 12.0/100
+
+  'Je suis un peu fatigué mais ça va'
+  → Score : 47.4/100
+

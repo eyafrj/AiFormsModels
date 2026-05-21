@@ -7,10 +7,11 @@ const QuestionSchema = new Schema({
 
     type: {
         type: String,
-        enum: ['echelle',      // 1 à 5 (Likert)
-               'choix_unique', // radio
-               'choix_multiple', // checkbox
-               'texte_libre'], // réponse ouverte
+        enum: ['echelle',
+               'choix_unique',
+               'choix_multiple',
+               'texte_libre',
+               'oui_non'],
         required: true
     },
 
@@ -27,13 +28,15 @@ const QuestionSchema = new Schema({
             'fit_organisation',
             'risque_depart',
             'management',
-            'conditions_travail'
+            'conditions_travail',
+            'autre'
         ],
         required: true
     },
 
     obligatoire: { type: Boolean, default: true },
-    ordre:       { type: Number,  default: 0 }
+    ordre:       { type: Number,  default: 0 },
+    polarite:    { type: String, enum: ['positive', 'negative'], default: 'positive' }
 });
 
 // ── Schéma Enquete ────────────────────────────────────────────

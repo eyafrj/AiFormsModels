@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+
+  # ── Container 1 : MongoDB ───────────────────────────────────────
+  mongodb:
+    image: mongo:6
+    container_name: aiformes-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - aiformes-network
+    restart: unless-stopped
+
+  # ── Container 2 : Flask IA ──────────────────────────────────────
+  flask:
+    build:
+      context: .
+      dockerfile: Dockerfile.flask
+    container_name: aiformes-flask
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+    networks:
+      - aiformes-network
+    restart: unless-stopped
+
+  # ── Container 3 : Backend Node.js ──────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: aiformes-backend
+    ports:
+      - "4500:4500"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/eyaBd
+      - JWT_SECRET=monSecretTresSécurisé2025
+      - FLASK_URL=http://flask:5000
+      - PORT=4500
+    depends_on:
+      - mongodb
+      - flask
+    networks:
+      - aiformes-network
+    restart: unless-stopped
+
+  # ── Container 4 : Frontend Angular ─────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: aiformes-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - aiformes-network
+    restart: unless-stopped
+
+# ── Volumes persistants ─────────────────────────────────────────
+volumes:
+  mongodb_data:
+
+# ── Réseau interne ──────────────────────────────────────────────
+networks:
+  aiformes-network:
+    driver: bridge

@@ -35,7 +35,22 @@ exports.soumettre = async (req, res) => {
 
         // Appeler Flask pour calculer les scores
         try {
-            const flaskRes = await axios.post(`${FLASK_URL}/predict-scores`, { reponses }, { timeout: 15000 });
+            const profil_employe = employee ? {
+                poste:           employee.poste,
+                typeContrat:     employee.typeContrat,
+                anciennete_mois: employee.dateDebutPoste ? Math.floor((Date.now() - new Date(employee.dateDebutPoste)) / (1000*60*60*24*30)) : 0,
+                performance:     employee.performance || 3
+            } : null;
+
+            const reponsesAvecDimension = reponses.map((r) => {
+                const question = enquete.questions.find(q => q._id.toString() === r.questionId);
+                return { ...r, dimension: question?.dimension || 'engagement', texte: question?.texte || '' };
+            });
+
+            const flaskRes = await axios.post(`${FLASK_URL}/predict-scores`, {
+                reponses: reponsesAvecDimension,
+                profil_employe
+            }, { timeout: 30000 });
             if (flaskRes.data.success) {
                 reponse.scores = {
                     engagement:       flaskRes.data.scores.engagement,
@@ -89,6 +104,47 @@ exports.getMesReponses = async (req, res) => {
             .populate('enquete', 'titre statut')
             .sort({ createdAt: -1 });
         return res.status(200).json({ success: true, reponses });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+// ── POST /api/reponses/recalculer/:reponseId ────────────────
+exports.recalculerScores = async (req, res) => {
+    try {
+        const reponse = await Reponse.findById(req.params.reponseId);
+        if (!reponse) return res.status(404).json({ message: 'Réponse non trouvée.' });
+
+        const enquete  = await Enquete.findById(reponse.enquete);
+        const employee = await Employee.findById(reponse.employee);
+
+        const profil_employe = employee ? {
+            poste:           employee.poste,
+            typeContrat:     employee.typeContrat,
+            anciennete_mois: employee.dateDebutPoste ? Math.floor((Date.now() - new Date(employee.dateDebutPoste)) / (1000*60*60*24*30)) : 0,
+            performance:     employee.performance || 3
+        } : null;
+
+        const reponsesAvecDimension = reponse.reponses.map((r) => {
+            const question = enquete?.questions.find(q => q._id.toString() === r.questionId.toString());
+            return { ...r.toObject(), dimension: question?.dimension || 'engagement', texte: question?.texte || '' };
+        });
+
+        const flaskRes = await axios.post(`${FLASK_URL}/predict-scores`, {
+            reponses: reponsesAvecDimension,
+            profil_employe
+        }, { timeout: 30000 });
+
+        if (!flaskRes.data.success) return res.status(500).json({ message: 'Erreur Flask.' });
+
+        reponse.scores               = flaskRes.data.scores;
+        reponse.niveauRisque         = flaskRes.data.niveauRisque;
+        reponse.actionsRapides       = flaskRes.data.actionsRapides;
+        reponse.actionsStructurelles = flaskRes.data.actionsStructurelles;
+        reponse.simulationImpact     = flaskRes.data.simulationImpact;
+        await reponse.save();
+
+        return res.status(200).json({ success: true, scores: reponse.scores, niveauRisque: reponse.niveauRisque, actionsRapides: reponse.actionsRapides, actionsStructurelles: reponse.actionsStructurelles, simulationImpact: reponse.simulationImpact });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
