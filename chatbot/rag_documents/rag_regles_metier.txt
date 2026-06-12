@@ -1,0 +1,200 @@
+DOCUMENT RAG — RÈGLES MÉTIER RH AIFORMES
+=========================================
+
+--- DOC-031 ---
+TITRE: Règles d'éligibilité — Congé annuel
+CATEGORIE: eligibilite_conge
+TAGS: congé, éligibilité, règles, ancienneté, solde
+CONTENU:
+Condition 1 : ancienneté strictement supérieure à 0 mois (ne pas être le premier jour).
+Condition 2 : ancienneté supérieure ou égale à 3 mois pour toute demande standard.
+Condition 3 : solde de congés restant supérieur à 0 jour, sinon refus automatique.
+Condition 4 : pas de faute disciplinaire active sur le dossier.
+Condition 5 : moins de 5 absences injustifiées dans les 6 derniers mois.
+Score IA accordé : si toutes les conditions remplies, score supérieur à 50 pourcent attendu.
+Score IA refusé : ancienneté 0 donne score 0, solde 0 donne score 0.
+Le modèle Random Forest calcule un score de 0 à 100 représentant la probabilité d'accord.
+
+--- DOC-032 ---
+TITRE: Règles d'éligibilité — Télétravail
+CATEGORIE: eligibilite_teletravail
+TAGS: télétravail, éligibilité, performance, objectifs
+CONTENU:
+Condition 1 : ancienneté supérieure ou égale à 6 mois recommandée.
+Condition 2 : performance supérieure ou égale à 2 sur 5 (évaluée par le manager).
+Condition 3 : taux d'objectifs supérieur ou égal à 50 pourcent.
+Condition 4 : pas de faute disciplinaire active.
+Si performance inférieure à 2 sur 5 : refus automatique avec score maximum 35 pourcent.
+Si taux objectifs inférieur à 50 pourcent : refus automatique avec score maximum 35 pourcent.
+Justification : le télétravail nécessite autonomie et fiabilité prouvées.
+
+--- DOC-033 ---
+TITRE: Règles d'éligibilité — Formation
+CATEGORIE: eligibilite_formation
+TAGS: formation, éligibilité, performance, ancienneté
+CONTENU:
+Condition 1 : ancienneté supérieure ou égale à 3 mois.
+Condition 2 : performance supérieure ou égale à 2 sur 5.
+Condition 3 : pas de faute disciplinaire active.
+Si performance inférieure à 2 sur 5 : refus automatique avec score maximum 30 pourcent.
+La formation est considérée comme un investissement de l'entreprise nécessitant un profil stable.
+En cas de refus : recommandation de d'abord améliorer la performance avant de repostuler.
+
+--- DOC-034 ---
+TITRE: Règles d'éligibilité — Réclamation salariale
+CATEGORIE: eligibilite_reclamation
+TAGS: réclamation, salaire, éligibilité, ancienneté
+CONTENU:
+Condition 1 : ancienneté supérieure ou égale à 6 mois (strictement).
+Condition 2 : pas de faute disciplinaire active.
+Si ancienneté inférieure à 6 mois : refus automatique avec score maximum 30 pourcent.
+Justification : une ancienneté suffisante est nécessaire pour évaluer la juste rémunération.
+En cas de réclamation refusée : l'employé peut contacter directement le service RH.
+Recours possible via le chatbot : expliquer les conditions et orienter vers le bon interlocuteur.
+
+--- DOC-035 ---
+TITRE: Règles d'éligibilité — Démission
+CATEGORIE: eligibilite_demission
+TAGS: démission, éligibilité, droit, règles
+CONTENU:
+La démission est un droit absolu, aucune condition d'ancienneté ou de performance requise.
+En l'absence de faute disciplinaire : score IA minimum 70 pourcent, recommandation accordée.
+La démission est toujours traitée favorablement par le système IA.
+Motif non requis dans le système, la demande est directement accordée.
+Préavis : le système notifie automatiquement le manager de la démission reçue.
+Workflow déclenché : notification RH + archivage de la demande + initiation du processus de départ.
+
+--- DOC-036 ---
+TITRE: Niveaux de performance — échelle et signification
+CATEGORIE: performance
+TAGS: performance, évaluation, échelle, score, niveau
+CONTENU:
+L'évaluation de performance dans AiForms utilise une échelle de 1 à 5.
+Niveau 1 — Insuffisant : objectifs non atteints, problèmes comportementaux, plan d'amélioration requis.
+Niveau 2 — Partiel : objectifs partiellement atteints, des lacunes à combler, suivi rapproché.
+Niveau 3 — Satisfaisant : objectifs atteints, travail de qualité standard, progression normale.
+Niveau 4 — Bon : objectifs dépassés, qualité supérieure, engagement notable.
+Niveau 5 — Excellent : objectifs largement dépassés, valeur ajoutée exceptionnelle, leadership.
+Niveau inférieur à 2 : certaines demandes (télétravail, formation) sont automatiquement refusées.
+Niveau 3 et plus : accès standard à toutes les demandes si autres conditions remplies.
+
+--- DOC-037 ---
+TITRE: Calcul du score IA — Random Forest
+CATEGORIE: score_ia
+TAGS: IA, Random Forest, score, modèle, prédiction
+CONTENU:
+Le modèle Random Forest AiForms est entraîné sur des données RH historiques réelles.
+Précision du modèle : 98 pourcent sur les données de test.
+Entrées du modèle : ancienneté, type de contrat, absences, retards, solde congés, performance, heures sup, taux objectifs, faute disciplinaire, réclamations actives, niveau poste, action demandée.
+Sortie : probabilité d'accord de 0 à 100 et recommandation Accorder ou Refuser.
+La logique métier peut overrider le modèle : certaines règles sont absolues.
+Score supérieur à 70 : recommandation forte d'accord.
+Score entre 40 et 70 : zone grise, décision managériale recommandée.
+Score inférieur à 40 : recommandation de refus.
+
+--- DOC-038 ---
+TITRE: Scores RH — signification des 5 dimensions
+CATEGORIE: scores_rh
+TAGS: scores, dimensions, engagement, stress, satisfaction, risque_depart, fit
+CONTENU:
+AiForms calcule 5 dimensions clés à partir des enquêtes RH.
+Dimension 1 — Engagement (0-100) : 0 = complètement démotivé, 100 = très engagé et passionné.
+Dimension 2 — Satisfaction (0-100) : 0 = très insatisfait, 100 = très satisfait et épanoui.
+Dimension 3 — Stress (0-100) : 0 = pas du tout stressé (bon), 100 = burn-out (mauvais).
+Dimension 4 — Fit_organisation (0-100) : 0 = ne se reconnaît pas dans l'entreprise, 100 = parfaitement aligné.
+Dimension 5 — Risque_départ (0-100) : 0 = très loyal (bon), 100 = veut absolument quitter (mauvais).
+IMPORTANT : pour stress et risque_départ, un score élevé est négatif.
+Pour engagement, satisfaction, fit, un score élevé est positif.
+
+--- DOC-039 ---
+TITRE: Niveau de risque global — calcul et seuils
+CATEGORIE: niveau_risque
+TAGS: risque, niveau, pondération, seuils, élevé, moyen, faible
+CONTENU:
+Le niveau de risque global est calculé par pondération des 5 dimensions.
+Pondération : risque_départ 30 pourcent, stress 25 pourcent, engagement 20 pourcent, satisfaction 15 pourcent, fit_organisation 10 pourcent.
+Niveau ÉLEVÉ : score pondéré supérieur à 65 sur 100, intervention urgente sous 48h.
+Niveau MOYEN : score pondéré entre 35 et 65, actions préventives sous 2 semaines.
+Niveau FAIBLE : score pondéré inférieur à 35, suivi trimestriel standard.
+Overrides automatiques : risque_départ supérieur à 70 = toujours ÉLEVÉ quelle que soit la pondération.
+Overrides automatiques : stress supérieur à 85 = toujours ÉLEVÉ.
+Overrides automatiques : satisfaction inférieure à 15 = toujours ÉLEVÉ.
+
+--- DOC-040 ---
+TITRE: Anomalies détectées par AiForms
+CATEGORIE: anomalies
+TAGS: anomalie, LSTM, incohérence, profil, signal
+CONTENU:
+AiForms détecte automatiquement 5 types d'anomalies dans les réponses d'enquête.
+Anomalie 1 — Réponses extrêmes négatives : 3 dimensions ou plus avec score inférieur à 10, possible détresse sévère ou biais.
+Anomalie 2 — Réponses extrêmes positives : 3 dimensions ou plus avec score supérieur à 90, possible désirabilité sociale.
+Anomalie 3 — Incohérence satisfaction/risque_départ : satisfaction supérieure à 70 ET risque_départ supérieur à 65.
+Anomalie 4 — Burn-out masqué : engagement supérieur à 70 ET stress supérieur à 80.
+Anomalie 5 — Profil LSTM inhabituel : détecté par l'autoencoder LSTM sur les patterns statistiques.
+Chaque anomalie déclenche une alerte dans le dashboard manager et une recommandation spécifique.
+
+--- DOC-041 ---
+TITRE: Processus d'enquête RH — étapes complètes
+CATEGORIE: enquete
+TAGS: enquête, processus, création, publication, résultats
+CONTENU:
+Étape 1 — Création : l'admin ou manager utilise le Form Builder pour créer l'enquête.
+Étape 2 — Templates disponibles : Engagement, Satisfaction, Stress et Bien-être, Risque de Départ, Management, Complète 5D.
+Étape 3 — Types de questions : échelle Likert 1-5, choix unique, choix multiple, texte libre, oui/non.
+Étape 4 — Ciblage : tous les employés, par département, par type de contrat, par ancienneté ou génération.
+Étape 5 — Publication : l'enquête devient visible pour les employés ciblés dans leur dashboard.
+Étape 6 — Réponse : l'employé répond, le score est calculé automatiquement par CamemBERT + Likert.
+Étape 7 — Résultats : le manager voit les scores, anomalies et recommandations dans le dashboard.
+Étape 8 — Recalcul : le bouton Recalculer IA permet de recalculer si Flask était indisponible.
+
+--- DOC-042 ---
+TITRE: CamemBERT RH — modèle NLP de scoring
+CATEGORIE: camembert
+TAGS: CamemBERT, NLP, scoring, modèle, français
+CONTENU:
+CamemBERT est un modèle de langage BERT adapté au français, fine-tuné sur des données RH.
+Utilisé dans AiForms pour scorer les réponses textuelles et les questions d'engagement, satisfaction, fit.
+Entrée : texte libre de l'employé ou phrase convertie depuis une réponse Likert.
+Sortie : score de 0 à 1 converti en 0 à 100.
+Le modèle est chargé depuis le dossier camembert_rh_model au démarrage de Flask.
+Pour stress et risque_départ : le scoring Likert direct est préféré au CamemBERT (plus fiable).
+Hybridation SBERT plus CamemBERT : fusion des scores avec poids appris par dimension.
+
+--- DOC-043 ---
+TITRE: Notifications et alertes temps réel
+CATEGORIE: notifications
+TAGS: notification, alerte, WebSocket, temps réel, Socket.IO
+CONTENU:
+AiForms envoie des alertes RH en temps réel via WebSocket (Socket.IO).
+Alertes déclenchées : employé en risque élevé détecté, demande en attente depuis plus de 48h, deadline dépassée.
+Les notifications s'affichent dans le chatbot (icône alerte en haut à droite) et dans le dashboard.
+Priorité haute : employé avec niveau de risque élevé dans les nouvelles réponses d'enquête.
+Le manager reçoit une notification push immédiate lors d'une anomalie critique détectée.
+L'employé reçoit une notification lors de la validation ou du refus de sa demande.
+
+--- DOC-044 ---
+TITRE: Dashboard manager — onglets et fonctionnalités
+CATEGORIE: dashboard_manager
+TAGS: dashboard, manager, onglets, fonctionnalités
+CONTENU:
+Le dashboard manager comporte 6 onglets principaux.
+Onglet 1 — Accueil : KPIs globaux, scores moyens, répartition des niveaux de risque.
+Onglet 2 — Congés : liste des demandes de congés en attente, validation ou refus.
+Onglet 3 — Absences et Retards : suivi des absences et retards par employé.
+Onglet 4 — Autorisations IA : demandes IA (télétravail, formation, réclamation), score IA affiché.
+Onglet 5 — Évaluations : saisie de la performance (1-5) et du taux d'objectifs par employé.
+Onglet 6 — Enquêtes RH : résultats des enquêtes avec scores IA par employé, anomalies, recommandations.
+Filtres disponibles : par département, niveau de risque, type de contrat, ancienneté.
+
+--- DOC-045 ---
+TITRE: Dashboard employé — fonctionnalités disponibles
+CATEGORIE: dashboard_employe
+TAGS: dashboard, employé, demandes, statut, enquêtes
+CONTENU:
+Le dashboard employé donne accès aux fonctionnalités personnelles uniquement.
+Section Demandes : créer une demande d'autorisation IA, voir le statut (en attente, accordé, refusé).
+Section Autorisations IA : historique de toutes les demandes avec score IA et recommandations.
+Section Enquêtes : répondre aux enquêtes RH publiées par l'admin ou le manager.
+Section Réclamations : soumettre une réclamation, suivre son statut.
+Section Profil : consulter son profil, ancienneté, type de contrat, performance.
+L'employé ne peut pas voir les données des autres employés (restriction de rôle).

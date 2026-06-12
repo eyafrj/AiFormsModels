@@ -1,0 +1,189 @@
+DOCUMENT RAG — DROIT DU TRAVAIL
+================================
+
+--- DOC-001 ---
+TITRE: Congé annuel payé — droits et conditions
+CATEGORIE: conge
+TAGS: congé, annuel, payé, droit, ancienneté
+CONTENU:
+Tout salarié a droit à un congé annuel payé après 1 an de service effectif.
+La durée minimale légale est de 15 jours ouvrables par an.
+Acquisition : 1,25 jour par mois travaillé soit 15 jours par an.
+Avec ancienneté : +2 jours après 5 ans, +4 jours après 10 ans, +6 jours après 15 ans.
+Le salarié doit avoir au minimum 6 mois d'ancienneté pour poser des congés.
+Le refus de congé par l'employeur doit être justifié par nécessité de service.
+Le report de congé est possible avec accord des deux parties.
+Le congé non pris ne peut être transformé en indemnité sauf en cas de rupture de contrat.
+
+--- DOC-002 ---
+TITRE: Types de contrats de travail
+CATEGORIE: contrat
+TAGS: CDI, CDD, stage, freelance, contrat
+CONTENU:
+CDI (Contrat à Durée Indéterminée) : contrat principal, pas de date de fin, rupture encadrée.
+CDD (Contrat à Durée Déterminée) : durée maximale 4 ans renouvellements inclus.
+Contrat de stage : durée 1 à 6 mois, stage conventionné, pas de droits à congés payés standards.
+Freelance : statut indépendant, pas de lien de subordination, pas de droits salariaux.
+Période d'essai CDI : 3 à 6 mois selon convention collective.
+Pendant la période d'essai : aucune demande de congé annuel n'est accordée.
+Rupture CDD avant terme : indemnité due sauf faute grave.
+
+--- DOC-003 ---
+TITRE: Ancienneté — définition et calcul
+CATEGORIE: anciennete
+TAGS: ancienneté, calcul, droits, mois
+CONTENU:
+L'ancienneté se calcule à partir de la date d'embauche effective.
+Les périodes de suspension (maladie, congé maternité) sont incluses dans le calcul.
+Ancienneté inférieure à 3 mois : période d'essai, aucune demande RH accordée sauf démission.
+Ancienneté 3 à 6 mois : droits limités, pas de réclamation salaire, congés restreints.
+Ancienneté supérieure à 6 mois : accès à la majorité des droits.
+Ancienneté supérieure à 1 an : droits complets incluant congés annuels, formations, télétravail.
+Ancienneté supérieure à 5 ans : droits renforcés, jours de congé supplémentaires.
+
+--- DOC-004 ---
+TITRE: Absences et retards — règles et sanctions
+CATEGORIE: absence
+TAGS: absence, retard, sanction, justification
+CONTENU:
+Absence justifiée : doit être signalée dans les 48h avec justificatif médical ou familial.
+Absence injustifiée répétée plus de 3 fois : peut constituer une faute disciplinaire.
+Retard répété plus de 5 fois par mois : peut entraîner un avertissement puis licenciement.
+Au-delà de 5 absences non justifiées dans l'année : impact sur les droits aux demandes RH.
+Absence pour maladie : maintien du salaire selon convention collective, 15 à 60 jours.
+Absence pour événement familial : mariage 4 jours, naissance 3 jours, décès 3 jours.
+Abandon de poste plus de 3 jours sans justification : rupture de contrat possible.
+
+--- DOC-005 ---
+TITRE: Démission — procédure et droits
+CATEGORIE: demission
+TAGS: démission, préavis, droits, procédure
+CONTENU:
+La démission est un droit fondamental du salarié, sans condition d'ancienneté minimale.
+Elle doit être notifiée par écrit, lettre recommandée ou remise en main propre.
+Préavis légal : 1 mois pour ouvriers, 3 mois pour cadres.
+Pendant le préavis, le salarié continue à percevoir son salaire normal.
+Le salarié démissionnaire ne perçoit pas l'allocation chômage sauf cas exceptionnels.
+La démission ne nécessite aucune justification, c'est un droit absolu.
+Indemnité de démission : non obligatoire sauf si convention collective le prévoit.
+
+--- DOC-006 ---
+TITRE: Faute disciplinaire — définition et conséquences
+CATEGORIE: discipline
+TAGS: faute, disciplinaire, sanction, licenciement
+CONTENU:
+Faute simple : avertissement écrit, pas de licenciement immédiat.
+Faute grave : suspension, mise à pied, voire licenciement sans indemnité.
+Faute lourde : licenciement immédiat sans préavis ni indemnité.
+Exemples de fautes graves : fraude, vol, violence, harcèlement, divulgation de secrets.
+Procédure disciplinaire : convocation, entretien préalable, délai de réponse, décision écrite.
+Impact sur les demandes RH : une faute disciplinaire active réduit fortement les chances d'approbation.
+Délai de prescription : la faute ne peut être sanctionnée après 2 mois de connaissance par l'employeur.
+
+--- DOC-007 ---
+TITRE: Réclamation salariale — droits et procédure
+CATEGORIE: reclamation
+TAGS: salaire, réclamation, augmentation, droits
+CONTENU:
+Le salarié peut contester son salaire s'il est inférieur au salaire minimum légal.
+Réclamation formelle possible après 6 mois d'ancienneté minimum.
+La réclamation doit être déposée par écrit auprès du service RH.
+Délai de traitement légal : 30 jours maximum.
+En cas de non-réponse : recours possible devant le tribunal du travail.
+Augmentation annuelle : non imposée par la loi mais recommandée entre 3 et 5 pourcent.
+Le salaire ne peut pas être diminué unilatéralement par l'employeur.
+
+--- DOC-008 ---
+TITRE: Télétravail — cadre légal et conditions
+CATEGORIE: teletravail
+TAGS: télétravail, remote, conditions, accord
+CONTENU:
+Le télétravail nécessite un accord écrit entre l'employeur et l'employé.
+Il n'est pas un droit absolu, l'employeur peut le refuser pour nécessité de service.
+Conditions minimales pour accord : performance satisfaisante au moins 3 sur 5, taux objectifs au moins 50 pourcent.
+Ancienneté recommandée : au moins 6 mois avant toute demande de télétravail.
+L'employeur doit fournir les équipements nécessaires, ordinateur et accès réseau.
+Télétravail partiel : 2 à 3 jours par semaine maximum selon accord.
+Le salarié en télétravail conserve les mêmes droits que les salariés présentiels.
+
+--- DOC-009 ---
+TITRE: Formation professionnelle — droits et accès
+CATEGORIE: formation
+TAGS: formation, droit, plan, développement
+CONTENU:
+Tout salarié a droit à la formation professionnelle continue.
+Conditions d'accès : ancienneté minimale de 3 mois, performance au moins 2 sur 5.
+L'employeur doit établir un plan de formation annuel.
+La demande de formation peut être refusée si le poste ne le requiert pas.
+Financement : prise en charge totale ou partielle par l'entreprise.
+Formation pendant les heures de travail : maintien du salaire.
+Congé formation : possible avec accord, durée maximum 1 an pour formation longue.
+
+--- DOC-010 ---
+TITRE: Heures supplémentaires — règles et compensation
+CATEGORIE: heures_sup
+TAGS: heures supplémentaires, compensation, majoration
+CONTENU:
+Durée légale du travail : 48 heures par semaine, 8 heures par jour.
+Heures supplémentaires : au-delà de 48 heures par semaine.
+Majoration obligatoire : 25 pourcent pour les 8 premières heures supplémentaires, 50 pourcent au-delà.
+Repos compensateur : possible à la place de la majoration financière.
+Maximum légal d'heures supplémentaires : 100 heures par an sauf autorisation spéciale.
+Les heures supplémentaires doivent être demandées par l'employeur.
+
+--- DOC-011 ---
+TITRE: Congé maladie — droits et procédure
+CATEGORIE: conge_maladie
+TAGS: maladie, arrêt, justificatif, salaire
+CONTENU:
+L'employé malade doit prévenir son employeur dans les 24 heures.
+Un certificat médical doit être fourni dans les 48 heures.
+Maintien du salaire : 100 pourcent pendant les 15 premiers jours, puis 50 pourcent selon convention.
+Durée maximale de maintien : 60 jours par an selon ancienneté.
+Après 6 mois d'arrêt continu : rupture de contrat possible pour inaptitude.
+L'employeur ne peut pas licencier pendant un arrêt maladie ordinaire.
+
+--- DOC-012 ---
+TITRE: Congé maternité et paternité
+CATEGORIE: conge_parental
+TAGS: maternité, paternité, congé, naissance
+CONTENU:
+Congé maternité : 30 jours minimum, extensible à 60 jours avec certificat médical.
+Congé paternité : 3 jours ouvrables à la naissance de l'enfant.
+Pendant le congé maternité : maintien du salaire à 100 pourcent.
+L'employeur ne peut pas licencier une salariée enceinte ou en congé maternité.
+Retour de congé maternité : même poste ou poste équivalent garanti.
+
+--- DOC-013 ---
+TITRE: Solde de tout compte — rupture de contrat
+CATEGORIE: rupture
+TAGS: solde, rupture, licenciement, indemnité
+CONTENU:
+En cas de rupture de contrat, l'employeur doit verser le solde de tout compte.
+Contenu du solde : salaire restant dû, congés non pris, indemnité de licenciement.
+Indemnité de licenciement CDI : 1 mois de salaire par année d'ancienneté, maximum 3 mois.
+Le solde doit être versé dans les 15 jours suivant la rupture.
+En cas de contestation : délai de prescription de 3 ans pour réclamer devant le tribunal.
+
+--- DOC-014 ---
+TITRE: Harcèlement au travail — définition et recours
+CATEGORIE: harcelement
+TAGS: harcèlement, moral, sexuel, recours
+CONTENU:
+Le harcèlement moral est interdit par la loi, répété, dégradant les conditions de travail.
+Le harcèlement sexuel est une faute grave passible de sanctions pénales.
+L'employé victime peut saisir l'inspection du travail ou le tribunal.
+L'employeur a l'obligation de prévenir et faire cesser tout harcèlement.
+La victime de harcèlement est protégée contre les mesures de représailles.
+Un médiateur interne RH peut être sollicité en première instance.
+
+--- DOC-015 ---
+TITRE: Inspection du travail — rôle et recours
+CATEGORIE: inspection
+TAGS: inspection, travail, recours, droits
+CONTENU:
+L'inspection du travail contrôle l'application de la législation du travail.
+Tout salarié peut saisir l'inspection en cas de litige avec son employeur.
+L'inspecteur peut effectuer des visites inopinées dans les entreprises.
+Les infractions constatées donnent lieu à des mises en demeure ou des amendes.
+Le salarié qui saisit l'inspection est protégé contre les représailles.

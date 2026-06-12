@@ -7,9 +7,10 @@ import torch.nn as nn
 import pickle
 from sentence_transformers import SentenceTransformer
 
-DEVICE     = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-MODEL_PATH = 'sbert_mlp_model.pt'
-CONFIG_PATH= 'sbert_mlp_config.pkl'
+DEVICE      = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+MODEL_PATH  = 'sbert_mlp_model.pt'
+CONFIG_PATH = 'sbert_mlp_config.pkl'
+SBERT_FINETUNED = 'sbert_finetuned'  # dossier fine-tune depuis Colab
 
 class MLPScorer(nn.Module):
     def __init__(self, input_size=384, num_dims=5):
@@ -40,7 +41,11 @@ def _load():
         return True
     try:
         _sbert_config = pickle.load(open(CONFIG_PATH, 'rb'))
-        _sbert_model  = SentenceTransformer(_sbert_config['sbert_model'])
+        # Utiliser le modele fine-tune si disponible
+        import os
+        sbert_path = SBERT_FINETUNED if os.path.exists(SBERT_FINETUNED) else _sbert_config['sbert_model']
+        print(f"[SBERT+MLP] Chargement : {sbert_path}")
+        _sbert_model  = SentenceTransformer(sbert_path)
         _mlp_model    = MLPScorer(
             input_size=_sbert_config['input_size'],
             num_dims=len(_sbert_config['dims'])

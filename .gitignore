@@ -14,6 +14,7 @@ __pycache__/
 *.csv
 venv/
 env/
+.venv/
 
 # Angular build
 Frontend/dist/
@@ -25,3 +26,10 @@ backend/uploads/
 # Logs
 *.log
 npm-debug.log*
+
+# Modèles IA (trop lourds pour Git)
+*.pt
+*.safetensors
+camembert_rh_model/
+sbert_finetuned/
+lstm_autoencoder.pt

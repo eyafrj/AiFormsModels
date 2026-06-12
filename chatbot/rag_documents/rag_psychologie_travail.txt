@@ -1,0 +1,198 @@
+DOCUMENT RAG — PSYCHOLOGIE DU TRAVAIL ET BIEN-ÊTRE
+===================================================
+
+--- DOC-016 ---
+TITRE: Burn-out — définition et symptômes (Maslach)
+CATEGORIE: burnout
+TAGS: burn-out, épuisement, Maslach, stress, symptômes
+CONTENU:
+Le burn-out est un épuisement professionnel défini par Christina Maslach en 3 dimensions.
+Dimension 1 — Épuisement émotionnel : sentiment d'être vidé de ses ressources, fatigue chronique.
+Dimension 2 — Dépersonnalisation : détachement cynique vis-à-vis du travail et des collègues.
+Dimension 3 — Réduction de l'accomplissement personnel : sentiment d'incompétence et d'échec.
+Signes précurseurs : irritabilité, troubles du sommeil, maux de tête fréquents, isolement.
+Score stress supérieur à 85 sur 100 dans AiForms = risque de burn-out imminent.
+Score stress entre 70 et 85 = stress élevé nécessitant une intervention rapide.
+Intervention recommandée : réduction de charge immédiate, entretien individuel sous 48h.
+
+--- DOC-017 ---
+TITRE: Modèle JD-R — Demandes et Ressources au travail
+CATEGORIE: jdr_model
+TAGS: JD-R, demandes, ressources, stress, engagement
+CONTENU:
+Le modèle Job Demands-Resources (Bakker et Demerouti, 2003) explique le stress et l'engagement.
+Demandes du travail : charge de travail, conflits de rôles, pression temporelle, exigences émotionnelles.
+Ressources du travail : autonomie, soutien social, feedback, opportunités de développement.
+Déséquilibre demandes élevées et ressources faibles = stress et burn-out.
+Ressources élevées et demandes modérées = engagement et motivation.
+Application AiForms : score stress élevé + engagement faible = déséquilibre JD-R critique.
+Recommandation : augmenter les ressources (autonomie, reconnaissance) avant de réduire les demandes.
+
+--- DOC-018 ---
+TITRE: Engagement au travail — théorie de Kahn
+CATEGORIE: engagement
+TAGS: engagement, Kahn, motivation, présence, investissement
+CONTENU:
+William Kahn (1990) définit l'engagement comme l'expression de soi dans le rôle professionnel.
+3 conditions favorisant l'engagement : sens psychologique, sécurité psychologique, disponibilité.
+Sens psychologique : le travail doit avoir du sens, être valorisant et aligné avec les valeurs.
+Sécurité psychologique : l'employé doit se sentir libre d'exprimer ses idées sans crainte.
+Disponibilité : l'employé doit avoir les ressources physiques et émotionnelles nécessaires.
+Score engagement inférieur à 40 sur 100 = désengagement modéré, intervention nécessaire.
+Score engagement inférieur à 25 sur 100 = désengagement critique, risque de départ imminent.
+
+--- DOC-019 ---
+TITRE: Théorie de l'autodétermination (Deci et Ryan)
+CATEGORIE: motivation
+TAGS: motivation, autonomie, compétence, appartenance, SDT
+CONTENU:
+La théorie de l'autodétermination identifie 3 besoins fondamentaux au travail.
+Besoin 1 — Autonomie : sentiment de choisir et d'initier ses actions, pas de micro-management.
+Besoin 2 — Compétence : sentiment d'efficacité, maîtrise des tâches, feedbacks positifs.
+Besoin 3 — Appartenance : relations positives avec collègues et managers, sentiment d'appartenir.
+Satisfaction de ces 3 besoins = motivation intrinsèque, engagement et bien-être.
+Non-satisfaction = motivation extrinsèque fragile, démotivation, turnover.
+Recommandation pratique : confier un projet à l'employé = réponse aux besoins d'autonomie et compétence.
+
+--- DOC-020 ---
+TITRE: Satisfaction au travail — modèle de Herzberg
+CATEGORIE: satisfaction
+TAGS: Herzberg, satisfaction, facteurs, hygiènes, motivateurs
+CONTENU:
+Frederick Herzberg (1959) distingue deux types de facteurs influençant la satisfaction.
+Facteurs d'hygiène (évitent l'insatisfaction) : salaire, conditions de travail, sécurité, politique d'entreprise.
+Facteurs motivateurs (créent la satisfaction) : accomplissement, reconnaissance, responsabilité, évolution.
+L'absence de facteurs d'hygiène crée de l'insatisfaction mais leur présence ne crée pas de satisfaction.
+Seuls les facteurs motivateurs génèrent une vraie satisfaction et engagement.
+Score satisfaction inférieur à 35 sur 100 = insatisfaction profonde, identifier les facteurs manquants.
+Recommandation : commencer par corriger les facteurs d'hygiène avant d'ajouter des motivateurs.
+
+--- DOC-021 ---
+TITRE: Risque de départ — théorie du turnover (Mobley)
+CATEGORIE: risque_depart
+TAGS: turnover, départ, Mobley, rétention, fidélisation
+CONTENU:
+William Mobley (1977) décrit un processus cognitif en 7 étapes avant la démission.
+Étape 1 : Insatisfaction au travail ressentie.
+Étape 2 : Pensées à propos de quitter l'entreprise.
+Étape 3 : Évaluation des coûts et bénéfices de la démission.
+Étape 4 : Intention de chercher un autre emploi.
+Étape 5 : Recherche active d'alternatives.
+Étape 6 : Évaluation des alternatives trouvées.
+Étape 7 : Comparaison emploi actuel vs alternative, décision finale.
+Score risque_depart supérieur à 70 = étapes 4 à 7, intervention urgente nécessaire.
+Score risque_depart entre 50 et 70 = étapes 2 à 4, prévention possible.
+
+--- DOC-022 ---
+TITRE: Fit organisationnel — alignement personne-organisation
+CATEGORIE: fit_organisation
+TAGS: fit, culture, valeurs, alignement, appartenance
+CONTENU:
+Le fit organisationnel mesure la compatibilité entre les valeurs de l'employé et celles de l'entreprise.
+Deux types de fit : valeurs (partager la culture) et besoins-offres (l'entreprise répond aux besoins).
+Fort fit organisationnel = engagement élevé, satisfaction, fidélité, performance.
+Faible fit organisationnel = désengagement, conflits, départ vers une entreprise plus alignée.
+Score fit inférieur à 35 sur 100 = désalignement culturel fort, risque de départ à moyen terme.
+Le fit ne s'améliore pas avec le temps si les valeurs sont fondamentalement incompatibles.
+Recommandation : entretien d'alignement, ajustement du poste ou transfert d'équipe.
+
+--- DOC-023 ---
+TITRE: Stress chronique vs stress aigu — différences
+CATEGORIE: stress
+TAGS: stress, chronique, aigu, cortisol, conséquences
+CONTENU:
+Stress aigu : réaction temporaire à un événement précis, bénéfique à court terme (performance).
+Stress chronique : exposition prolongée à des stresseurs, destructeur pour la santé et la performance.
+Symptômes du stress chronique : fatigue persistante, troubles cognitifs, maladies cardiovasculaires.
+Stresseurs au travail : surcharge, conflits, manque d'autonomie, insécurité, manque de reconnaissance.
+Score stress supérieur à 70 pendant 3+ mois = stress chronique probable.
+Impact organisationnel : absentéisme, erreurs, accidents, turnover, coûts RH élevés.
+Prévention : équilibre vie pro/perso, charge raisonnable, soutien managérial, ressources suffisantes.
+
+--- DOC-024 ---
+TITRE: Intelligence émotionnelle au travail — Goleman
+CATEGORIE: intelligence_emotionnelle
+TAGS: intelligence émotionnelle, Goleman, empathie, leadership
+CONTENU:
+Daniel Goleman (1995) identifie 5 composantes de l'intelligence émotionnelle.
+Composante 1 — Conscience de soi : reconnaître ses propres émotions et leurs effets.
+Composante 2 — Maîtrise de soi : contrôler ses impulsions, garder son calme sous pression.
+Composante 3 — Motivation intrinsèque : passion pour le travail au-delà de la rémunération.
+Composante 4 — Empathie : comprendre les émotions des autres et réagir adéquatement.
+Composante 5 — Compétences sociales : gérer les relations, influencer positivement.
+Un manager avec forte intelligence émotionnelle réduit le stress et améliore l'engagement des équipes.
+Recommandation RH : développer l'intelligence émotionnelle des managers pour réduire le turnover.
+
+--- DOC-025 ---
+TITRE: Reconnaissance au travail — impact sur la motivation
+CATEGORIE: reconnaissance
+TAGS: reconnaissance, récompense, motivation, engagement
+CONTENU:
+La reconnaissance est l'un des 3 premiers facteurs de rétention selon les études RH.
+Types de reconnaissance : financière (salaire, prime), non financière (félicitations, autonomie, responsabilités).
+La reconnaissance non financière a un impact 3 fois supérieur sur l'engagement selon Gallup.
+Absence de reconnaissance = premier facteur de désengagement et de départ.
+Pratiques efficaces : feedback positif immédiat, reconnaissance publique, projets valorisants, titre/promotion.
+Fréquence recommandée : au moins une reconnaissance formelle par mois par manager.
+Score engagement inférieur à 40 + score satisfaction inférieur à 40 = manque de reconnaissance probable.
+
+--- DOC-026 ---
+TITRE: Équilibre vie professionnelle et personnelle
+CATEGORIE: equilibre_vie
+TAGS: work-life balance, bien-être, équilibre, famille
+CONTENU:
+L'équilibre vie pro/perso est un facteur majeur de satisfaction et de rétention.
+Déséquilibre chronique : épuisement, conflits familiaux, burnout, démission.
+Facteurs favorisant l'équilibre : flexibilité horaire, télétravail, respect des heures de travail.
+Facteurs défavorisant : heures supplémentaires excessives, sollicitations hors heures, culture du présentéisme.
+Score stress supérieur à 70 + demande de télétravail refusée = risque fort de départ.
+Recommandation : flexibilité horaire, droit à la déconnexion, limitation des heures supplémentaires.
+
+--- DOC-027 ---
+TITRE: Onboarding — intégration des nouveaux employés
+CATEGORIE: onboarding
+TAGS: onboarding, intégration, nouveau, période d'essai
+CONTENU:
+L'onboarding est le processus d'intégration d'un nouvel employé dans l'entreprise.
+Durée recommandée d'un onboarding efficace : 90 jours minimum.
+Phases : pré-intégration (avant arrivée), première semaine (accueil), premier mois (formation), 90 jours (autonomie).
+Un mauvais onboarding augmente de 50 pourcent le risque de départ dans les 6 premiers mois.
+Score engagement faible dans les 3 premiers mois = signal d'onboarding insuffisant.
+Recommandation : mentor dédié, plan 30-60-90 jours, feedbacks hebdomadaires pendant la période d'essai.
+
+--- DOC-028 ---
+TITRE: Gestion du changement organisationnel
+CATEGORIE: changement
+TAGS: changement, résistance, transformation, communication
+CONTENU:
+Le modèle de Kotter (8 étapes) est la référence pour gérer le changement organisationnel.
+Étapes clés : créer l'urgence, former une coalition, définir une vision, communiquer, responsabiliser.
+La résistance au changement est naturelle : 70 pourcent des projets de transformation échouent selon McKinsey.
+Impact sur les scores RH : les périodes de changement augmentent le stress de 15 à 30 points.
+Recommandation : communication transparente, implication des employés, célébration des petites victoires.
+Score stress élevé + score fit_organisation faible en période de réorganisation = signal d'alarme.
+
+--- DOC-029 ---
+TITRE: Leadership situationnel — Hersey et Blanchard
+CATEGORIE: leadership
+TAGS: leadership, management, situationnel, style
+CONTENU:
+Le leadership situationnel adapte le style de management au niveau de maturité de l'employé.
+Style directif : pour les débutants (faible compétence, forte motivation), beaucoup d'instructions.
+Style persuasif : pour les apprenants (compétence croissante, motivation variable), coaching.
+Style participatif : pour les compétents (forte compétence, motivation variable), délégation partielle.
+Style délégatif : pour les experts (forte compétence, forte motivation), autonomie totale.
+Un style directif appliqué à un expert = démotivation, désengagement, départ.
+Score engagement faible + ancienneté élevée = manager trop directif probable, changer de style.
+
+--- DOC-030 ---
+TITRE: Cohésion d'équipe et performance collective
+CATEGORIE: cohesion
+TAGS: cohésion, équipe, performance, collaboration, confiance
+CONTENU:
+La cohésion d'équipe est corrélée positivement avec la performance et la satisfaction.
+Modèle de Tuckman : Forming, Storming, Norming, Performing (4 phases de développement d'équipe).
+Facteurs de cohésion : confiance mutuelle, communication ouverte, objectifs partagés, diversité gérée.
+Un manager qui favorise la cohésion réduit le turnover de 25 pourcent selon les études.
+Score fit_organisation faible dans une équipe = problème de cohésion potentiel.
+Recommandation : team building, réunions d'équipe régulières, résolution des conflits rapidement.

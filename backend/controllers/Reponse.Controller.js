@@ -81,6 +81,19 @@ exports.soumettre = async (req, res) => {
     }
 };
 
+// ── GET /api/reponses/all ─────────────────────────────────────
+exports.getAllReponses = async (req, res) => {
+    try {
+        const reponses = await Reponse.find()
+            .populate('utilisateur', 'nom prenom email')
+            .populate('employee', 'poste departement')
+            .sort({ createdAt: -1 });
+        return res.status(200).json({ success: true, reponses, total: reponses.length });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
 // ── GET /api/reponses/enquete/:enqueteId ──────────────────────
 // Admin voit toutes les réponses d'une enquête
 exports.getReponsesEnquete = async (req, res) => {

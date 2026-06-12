@@ -1,0 +1,697 @@
+[
+  {
+    "id": "def_stress",
+    "page_content": "Le stress correspond à une surcharge mentale ou émotionnelle au travail.\nScore : 0 = serein, 100 = burn-out total.\nEffets : fatigue chronique, baisse de performance, absentéisme, burn-out.\nSeuils : <25 = faible (bon), 25-50 = modéré, 50-70 = élevé, 70-85 = critique, >85 = burn-out imminent.",
+    "metadata": {
+      "type": "definition",
+      "dimension": "stress"
+    }
+  },
+  {
+    "id": "def_engagement",
+    "page_content": "L'engagement représente le niveau de motivation, d'implication et de sens au travail.\nScore : 0 = démotivé total, 100 = passionné et très investi.\nEffets d'un faible engagement : absentéisme, qualité dégradée, risque de départ.\nSeuils : <25 = désengagement critique, 25-40 = faible, 40-65 = modéré, 65-80 = bon, >80 = excellent.",
+    "metadata": {
+      "type": "definition",
+      "dimension": "engagement"
+    }
+  },
+  {
+    "id": "def_satisfaction",
+    "page_content": "La satisfaction mesure le bien-être global de l'employé dans son poste et son entreprise.\nScore : 0 = très insatisfait, 100 = épanoui.\nFacteurs : rémunération, conditions de travail, relations, reconnaissance, équilibre vie pro/perso.\nSeuils : <20 = critique, 20-40 = faible, 40-65 = moyen, 65-80 = bon, >80 = excellent.",
+    "metadata": {
+      "type": "definition",
+      "dimension": "satisfaction"
+    }
+  },
+  {
+    "id": "def_risque_depart",
+    "page_content": "Le risque de départ mesure la probabilité qu'un employé quitte l'entreprise.\nScore : 0 = très loyal, 100 = départ imminent.\nFacteurs : manque de reconnaissance, absence d'évolution, mauvaises conditions, offres externes.\nSeuils : <25 = très loyal, 25-50 = stable, 50-70 = à surveiller, 70-85 = risque élevé, >85 = départ imminent.",
+    "metadata": {
+      "type": "definition",
+      "dimension": "risque_depart"
+    }
+  },
+  {
+    "id": "def_fit_organisation",
+    "page_content": "Le fit organisationnel mesure l'alignement entre l'employé et la culture/valeurs de l'entreprise.\nScore : 0 = désalignement total, 100 = parfaitement aligné.\nEffets d'un faible fit : sentiment d'exclusion, démotivation, conflit de valeurs.\nSeuils : <25 = désalignement critique, 25-40 = faible, 40-65 = moyen, 65-80 = bon, >80 = excellent.",
+    "metadata": {
+      "type": "definition",
+      "dimension": "fit_organisation"
+    }
+  },
+  {
+    "id": "stress_burnout",
+    "page_content": "Règle : stress > 85 → burn-out imminent.\nDiagnostic : épuisement total, incapacité à déconnecter, surcharge extrême.\nSignes : fatigue chronique, erreurs fréquentes, irritabilité, absentéisme.\nActions immédiates : entretien individuel urgent sous 48h, retirer 2 projets secondaires, imposer une pause.\nActions structurelles : audit de charge sur 3 mois, redistribution 30% des tâches, suivi médical si nécessaire.\nSimulation : stress estimé -20 à -25 pts dans 3 mois.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "stress",
+      "seuil": "burnout",
+      "score_min": 85,
+      "score_max": null,
+      "short_summary": "Stress > 85 = burn-out imminent. Actions : entretien 48h, retirer projets, imposer pause."
+    }
+  },
+  {
+    "id": "stress_critique",
+    "page_content": "Règle : stress entre 70 et 85 → stress critique.\nDiagnostic : surcharge élevée, risque de burn-out à moyen terme.\nActions immédiates : suivi hebdomadaire, réduire pression, réorganiser les priorités.\nActions structurelles : point mensuel manager/employé, révision de la charge de travail.\nSimulation : stress estimé -15 pts dans 3 mois.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "stress",
+      "seuil": "critique",
+      "score_min": 70,
+      "score_max": 85,
+      "short_summary": "Stress 70-85 = critique. Actions : suivi hebdo, réduire pression."
+    }
+  },
+  {
+    "id": "stress_eleve",
+    "page_content": "Règle : stress entre 50 et 70 → stress élevé.\nDiagnostic : pression notable, à surveiller.\nActions : point bimensuel, identifier les sources de stress, proposer des outils de gestion.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "stress",
+      "seuil": "eleve",
+      "score_min": 50,
+      "score_max": 70,
+      "short_summary": "Stress 50-70 = élevé. Actions : point bimensuel, identifier sources."
+    }
+  },
+  {
+    "id": "engagement_critique",
+    "page_content": "Règle : engagement < 25 → désengagement critique.\nDiagnostic : employé totalement démotivé, risque de départ ou d'absentéisme élevé.\nActions immédiates : entretien individuel urgent, identifier les causes profondes.\nActions structurelles : redéfinir le poste, proposer un nouveau projet stimulant.\nSimulation : engagement estimé +15 à +20 pts dans 3 mois.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "engagement",
+      "seuil": "critique",
+      "score_min": null,
+      "score_max": 25,
+      "short_summary": "Engagement < 25 = critique. Actions : entretien urgent, redéfinir poste."
+    }
+  },
+  {
+    "id": "engagement_faible",
+    "page_content": "Règle : engagement entre 25 et 40 → désengagement modéré.\nDiagnostic : motivation insuffisante, implication limitée.\nActions : redonner du sens, augmenter l'autonomie, réduire le micro-management, feedback positif.\nSimulation : engagement estimé +10 à +15 pts dans 3 mois.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "engagement",
+      "seuil": "faible",
+      "score_min": 25,
+      "score_max": 40,
+      "short_summary": "Engagement 25-40 = faible. Actions : redonner sens, autonomie, feedback."
+    }
+  },
+  {
+    "id": "risque_depart_imminent",
+    "page_content": "Règle : risque_depart > 85 → départ imminent.\nDiagnostic : employé prêt à quitter, probablement en recherche active.\nActions immédiates : entretien de rétention dans les 24h, préparer 2 scénarios d'évolution.\nActions structurelles : avenant avec nouvelle mission ou promotion dans 30 jours, plan carrière 12 mois.\nSimulation : risque_depart estimé -25 pts dans 3 mois si actions appliquées.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "risque_depart",
+      "seuil": "imminent",
+      "score_min": 85,
+      "score_max": null,
+      "short_summary": "Risque départ > 85 = imminent. Actions : entretien 24h, 2 scénarios évolution."
+    }
+  },
+  {
+    "id": "risque_depart_eleve",
+    "page_content": "Règle : risque_depart entre 70 et 85 → risque élevé.\nDiagnostic : employé envisage sérieusement de partir.\nActions immédiates : entretien individuel urgent, reconnaissance formelle du travail accompli.\nActions structurelles : plan de carrière personnalisé, revalorisation salariale si possible.\nSimulation : risque_depart estimé -15 à -20 pts dans 3 mois.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "risque_depart",
+      "seuil": "eleve",
+      "score_min": 70,
+      "score_max": 85,
+      "short_summary": "Risque départ 70-85 = élevé. Actions : entretien urgent, reconnaissance, plan carrière."
+    }
+  },
+  {
+    "id": "risque_depart_modere",
+    "page_content": "Règle : risque_depart entre 50 et 70 → risque modéré.\nDiagnostic : employé instable, surveiller les signaux faibles.\nActions : feedback régulier, proposer évolution, améliorer conditions de travail.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "risque_depart",
+      "seuil": "modere",
+      "score_min": 50,
+      "score_max": 70,
+      "short_summary": "Risque départ 50-70 = modéré. Actions : feedback, évolution, conditions."
+    }
+  },
+  {
+    "id": "satisfaction_critique",
+    "page_content": "Règle : satisfaction < 20 → insatisfaction critique.\nDiagnostic : employé très malheureux, risque de départ ou conflit.\nActions immédiates : entretien d'urgence, identifier les sources d'insatisfaction.\nActions structurelles : plan d'amélioration des conditions, révision rémunération si nécessaire.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "satisfaction",
+      "seuil": "critique",
+      "score_min": null,
+      "score_max": 20,
+      "short_summary": "Satisfaction < 20 = critique. Actions : entretien urgent, identifier sources."
+    }
+  },
+  {
+    "id": "satisfaction_faible",
+    "page_content": "Règle : satisfaction entre 20 et 40 → satisfaction faible.\nDiagnostic : employé peu satisfait, risque de désengagement.\nActions : améliorer les conditions, reconnaissance, flexibilité, écoute active.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "satisfaction",
+      "seuil": "faible",
+      "score_min": 20,
+      "score_max": 40,
+      "short_summary": "Satisfaction 20-40 = faible. Actions : conditions, reconnaissance, flexibilité."
+    }
+  },
+  {
+    "id": "fit_critique",
+    "page_content": "Règle : fit_organisation < 25 → désalignement critique.\nDiagnostic : employé ne se reconnaît pas dans la culture ou les valeurs de l'entreprise.\nActions immédiates : entretien d'alignement, clarifier les valeurs communes.\nActions structurelles : programme d'intégration culturelle, ajustement du poste.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "fit_organisation",
+      "seuil": "critique",
+      "score_min": null,
+      "score_max": 25,
+      "short_summary": "Fit org < 25 = critique. Actions : entretien alignement, clarifier valeurs."
+    }
+  },
+  {
+    "id": "profil_exemplaire",
+    "page_content": "Règle : stress < 20 ET engagement > 70 → profil exemplaire.\nDiagnostic : employé épanoui, performant, peu stressé.\nActions : valoriser, proposer un rôle de mentor, plan d'évolution vers leadership.\nRisque : ne pas reconnaître → risque de départ vers la concurrence.",
+    "metadata": {
+      "type": "regle_scoring",
+      "dimension": "stress",
+      "seuil": "exemplaire",
+      "score_min": null,
+      "score_max": null,
+      "short_summary": "Stress < 20 ET engagement > 70 = exemplaire. Actions : valoriser, mentor, leadership."
+    }
+  },
+  {
+    "id": "intent_diagnostic_stress",
+    "page_content": "Intent : DIAGNOSTIC STRESS\nQuand utiliser : L'utilisateur demande pourquoi cet employé est stressé ou quel est le diagnostic.\nApproche :\n1. Vérifier le score de stress et son seuil\n2. Corréler avec engagement, satisfaction, risque_depart, fit_organisation\n3. Identifier les causes potentielles (surcharge, manque de reconnaissance, conflits)\n4. Proposer diagnostic détaillé avec causes racines\nExemple : Employé stressé 80 + engagement élevé 75 = burn-out masqué. Cause : surcharge non reconnue.",
+    "metadata": {
+      "type": "intent",
+      "nom": "diagnostic_stress",
+      "action": "analyser"
+    }
+  },
+  {
+    "id": "intent_diagnostic_depart",
+    "page_content": "Intent : DIAGNOSTIC RISQUE DEPART\nQuand utiliser : L'utilisateur demande pourquoi cet employé risque de partir.\nApproche :\n1. Vérifier risque_depart score et seuil\n2. Corréler avec satisfaction, engagement, fit_organisation, stress\n3. Identifier driver principal : reconnaissance, évolution, conditions, offres externes\n4. Évaluer urgence : imminent sous 48h, élevé sous 1 semaine, modéré sous 1 mois\nExemple : Risque départ 80 + satisfaction 25 + engagement 35 = départ probable dans 2-4 semaines.",
+    "metadata": {
+      "type": "intent",
+      "nom": "diagnostic_depart",
+      "action": "analyser"
+    }
+  },
+  {
+    "id": "intent_recommandation_rapide",
+    "page_content": "Intent : RECOMMANDATION RAPIDE\nQuand utiliser : L'utilisateur demande que faire ou quelles actions immédiates prendre.\nApproche :\n1. Identifier le problème principal (stress, engagement, départ, satisfaction)\n2. Actions immédiates (cette semaine) : entretien, retrait projet, reconnaissance\n3. Actions structurelles (3-6 mois) : plan carrière, promotion, changement conditions\n4. Lister par ordre de priorité et délai\nFormat : Cette semaine : XXX / Ce mois : YYY / 3 mois : ZZZ",
+    "metadata": {
+      "type": "intent",
+      "nom": "recommandation_rapide",
+      "action": "recommander"
+    }
+  },
+  {
+    "id": "intent_explication_seuil",
+    "page_content": "Intent : EXPLICATION SEUIL\nQuand utiliser : L'utilisateur demande pourquoi ce seuil ou que signifie ce score.\nApproche :\n1. Donner la définition du seuil (ex: 70-85 = stress critique)\n2. Expliquer les risques associés\n3. Donner des signes à observer\n4. Proposer actions de suivi\nExemple : Stress 75 = critique. Risques : burn-out à 3 mois, absentéisme, erreurs. Signes : fatigue, irritabilité.",
+    "metadata": {
+      "type": "intent",
+      "nom": "explication_seuil",
+      "action": "expliquer"
+    }
+  },
+  {
+    "id": "intent_combinaison_profiles",
+    "page_content": "Intent : ANALYSE COMBINAISON DE PROFILS\nQuand utiliser : Plusieurs dimensions hors seuil simultanément.\nApproche :\n1. Analyser chaque dimension individuellement\n2. Identifier les corrélations dangereuses (stress + engagement élevés = burn-out masqué)\n3. Détecter les profils paradoxaux (très satisfait mais haut risque départ)\n4. Proposer diagnostic holistique et actions coordonnées\nExemple : Stress 85 + engagement 80 + satisfaction 70 = burn-out masqué engagé. Risque d'arrêt brutal.",
+    "metadata": {
+      "type": "intent",
+      "nom": "combinaison_profiles",
+      "action": "analyser"
+    }
+  },
+  {
+    "id": "faq_silence_employe",
+    "page_content": "FAQ : Que faire si un employé est silencieux ou peu communicatif ?\nSignes d'alerte : retrait social, participation minimale, congés soudains.\nRisques : burn-out silencieux, dépression, conflit non résolu, désaccord avec direction.\nActions recommandées :\n1. Proposer café ou déjeuner informel, montrer l'écoute\n2. Poser questions ouvertes : Comment ça va vraiment ? Y a-t-il des obstacles ?\n3. Écouter plus que parler : silence, reformulation, empathie\n4. Ne pas forcer : proposer point régulier sans agenda caché\n5. Observer les changements : baisse performance, absences fréquentes\n6. Documenter : signaux, dates, actions prises pour suivi RH",
+    "metadata": {
+      "type": "faq_manager",
+      "categorie": "communication",
+      "priorite": "haute"
+    }
+  },
+  {
+    "id": "faq_detecter_burnout",
+    "page_content": "FAQ : Comment détecter un burn-out avant qu'il ne soit trop tard ?\nScore questionnaire : stress > 85, mais signes physiques parfois absents à ce stade.\nSignes visibles avant burn-out (score 70-85) :\nCOMPORTEMENT : travaille tard régulièrement, refuse congés, devient irritable, erreurs inhabituelles, baisse qualité.\nPHYSIQUE : fatigue chronique, maux de tête fréquents, absentéisme croissant.\nÉMOTIONNEL : perte d'enthousiasme, sentiment d'impuissance, cynisme, détachement.\nActions de détection systématique :\n1. Points réguliers hebdomadaires pour risque, mensuels standard\n2. Questionnaires RH anonymes (engagement, stress, satisfaction)\n3. Observation patterns : absences, heures travail, interactions sociales\nActions immédiates si signes détectés :\n- Entretien urgent sous 24-48h\n- Retirer immédiatement 1-2 projets\n- Imposer pause : jour repos, congé\n- Suivi hebdo jusqu'à stabilisation",
+    "metadata": {
+      "type": "faq_manager",
+      "categorie": "sante_mentale",
+      "priorite": "critique"
+    }
+  },
+  {
+    "id": "faq_entretien_retention",
+    "page_content": "FAQ : Comment mener un entretien de rétention efficace ?\nContexte : employé à risque de départ (score > 65).\nPREPARATION : vérifier scores, analyser historique, préparer scénarios, fixer délai sous 48h si urgent.\nPHASE 1 ECOUTE (20 min) :\n- Je remarque que vous envisagez peut-être un changement. Je serais déçu de vous perdre.\n- Questions clés : Qu'est-ce qui vous ferait rester ? Quelles sont vos aspirations pour les 2 ans ?\nPHASE 2 DIAGNOSTIC (10 min) : résumer, valider, identifier le driver principal.\nPHASE 3 PROPOSITION (20 min) :\n- Scénario 1 : nouvelle mission ou promotion au sein équipe actuelle\n- Scénario 2 : mobilité vers autre département ou nouveau rôle\n- Délai de réflexion : 3-5 jours minimum\nPHASE 4 ENGAGEMENT (5 min) : plan d'action écrit, date suivi dans 7 jours.\nERREURS A EVITER : promesses vagues, pression, ignorance des raisons, absence de suivi.",
+    "metadata": {
+      "type": "faq_manager",
+      "categorie": "retention",
+      "priorite": "critique"
+    }
+  },
+  {
+    "id": "faq_augmenter_engagement",
+    "page_content": "FAQ : Comment augmenter l'engagement d'un employé désengagé ?\nScore : engagement < 40 = risque d'absentéisme, turnover, qualité dégradée.\nACTIONS RAPIDES (cette semaine) :\n1. Confier mini-projet choisi par l'employé avec autonomie complète\n2. Réduire meetings inutiles : supprimer 2-3 réunions hebdo non essentielles\n3. Feedback positif régulier : 3 points positifs + 1 amélioration\n4. Entretien de clarification : pourquoi le travail intéresse moins ?\nACTIONS STRUCTURELLES (3-6 mois) :\n1. Plan de montée en compétence avec objectif mesurable dans 90 jours\n2. Clarifier l'utilité : montrer l'impact du travail sur les clients\n3. Augmenter l'autonomie : réduire le contrôle, impliquer dans décisions\n4. Reconnaître et promouvoir : opportunité de leadership ou mentorat\nINDICATEURS : engagement +10 pts à 3 mois = petit succès, +20 pts à 6 mois = succès significatif.",
+    "metadata": {
+      "type": "faq_manager",
+      "categorie": "engagement",
+      "priorite": "moyenne"
+    }
+  },
+  {
+    "id": "faq_gerer_conflit_valeurs",
+    "page_content": "FAQ : Comment gérer quand un employé ne partage pas les valeurs de l'entreprise ?\nSituation : fit_organisation < 40, employé se sent exclu ou en conflit de valeurs.\nDIAGNOSTIC : valeurs en conflit (éthique, transparence, innovation) ? Temporaire ou structurel ?\nACTIONS COURT TERME (1-2 semaines) :\n1. Entretien d'alignement : clarifier valeurs entreprise, écouter les valeurs de l'employé\n2. Montrer des exemplaires : projets et collègues qui incarnent la culture\n3. Proposer alternative : rôle plus aligné, équipe avec culture proche\nACTIONS MOYEN TERME (1-3 mois) :\n1. Programme d'intégration culturelle : mentorat, immersion, formation\n2. Écoute structurelle : sondages mensuels d'alignement\nDECISION FINALE (après 3 mois) :\n- Situation améliorée ? Continuer mentorat.\n- Pas d'évolution ? Envisager séparation amiable ou redéploiement interne.\nIMPORTANT : forcer quelqu'un à accepter des valeurs contre nature crée de la toxicité.",
+    "metadata": {
+      "type": "faq_manager",
+      "categorie": "culture",
+      "priorite": "moyenne"
+    }
+  },
+  {
+    "id": "cas_ingenieur_burnout",
+    "page_content": "CAS REEL 1 : Ingénieur Senior - Burn-out Masqué + Risque Départ\nProfil initial : stress=90, engagement=80, satisfaction=60, risque_depart=75, fit_org=65\nContexte : 8 ans entreprise, lead de 3 projets critiques simultanément, sans assistant\nCause : surcharge extrême, reconnaissance insuffisante, travail weekends\nSolution : Week 1 entretien urgent + retrait projet. Week 2 promotion lead architect +25% salaire. Month 1 recrutement assistant.\nRésultats 3 mois : stress=65 (-25), engagement=85, risque_depart=45 (-30), satisfaction=75 (+15)\nROI : coût action 100k vs coût remplacement 350k.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "ingenieur_senior",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_ingenieur_junior",
+    "page_content": "CAS REEL 2 : Ingénieur Junior - Désengagement + Manque Mentorat\nProfil initial : stress=45, engagement=30, satisfaction=35, risque_depart=60, fit_org=50\nContexte : 1.5 ans entreprise, sans mentor clair, tâches répétitives et ennuyeuses\nCause : manque de feedback, pas de progression visible\nSolution : mentor senior dédié 1h/semaine, projet prototype avec autonomie, formation React avancée 20% temps, roadmap 18 mois.\nRésultats 3 mois : engagement=50 (+20), satisfaction=55 (+20), risque_depart=45 (-15)\nRésultats 12 mois : engagement=70, satisfaction=70, risque_depart=25",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "ingenieur_junior",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_commercial_depart",
+    "page_content": "CAS REEL 3 : Commercial - Départ Suite Crise Reconnaissance\nProfil initial : stress=55, engagement=45, satisfaction=30, risque_depart=85, fit_org=60\nContexte : 3 ans, 110% quota, bonus variable réduit sans explication, nouveau manager peu attentif\nCause : absence de reconnaissance, pas de feedback positif\nSolution : entretien urgent + explication budget + revalorisation +15% fixe + lead account strategic + plan manager dans 18 mois.\nRésultats 3 mois : risque_depart=55 (-30), engagement=60 (+15), satisfaction=55 (+25)\nRésultats 12 mois : risque_depart=35, engagement=65, satisfaction=70, promotion effective.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "commercial",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_manager_burnout",
+    "page_content": "CAS REEL 4 : Manager Tech - Burn-out par Surcharge Managériale\nProfil initial : stress=88, engagement=75, satisfaction=55, risque_depart=65, fit_org=70\nContexte : 2 ans manager, 2 équipes 15 personnes, réunions 80% du calendrier\nCause : structure trop flat, trop de reportings, pas de respiration entre réunions\nSolution : Week 1 réduction équipe de 15 à 8 (transfert). Week 2 embauche assistant manager. Month 1 formation gestion temps + calendrier protégé 4h focus. Month 2 standups 1x/semaine.\nRésultats 3 mois : stress=58 (-30), engagement=85, satisfaction=70, risque_depart=45 (-20)\nRésultats 12 mois : stress=50, retention équipe 95% vs 70% avant.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "manager_tech",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_designer_creativite",
+    "page_content": "CAS REEL 5 : Designer Senior - Perte Créativité\nProfil initial : stress=65, engagement=35, satisfaction=40, risque_depart=70, fit_org=50\nContexte : 6 ans designer, autrefois lead design, maintenant trop de tâches répétitives\nCause : pas de mission stimulante, routinisation du poste\nSolution : redéfinir rôle (40% leadership, 40% projets stratégiques, 20% routine), embaucher junior pour tâches répétitives, créer design system, lead workshops.\nRésultats 3 mois : engagement=55 (+20), satisfaction=60 (+20), risque_depart=45 (-25)\nRésultats 12 mois : engagement=75, satisfaction=75, junior team de 3.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "designer",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_support_burnout_invisible",
+    "page_content": "CAS REEL 6 : Support Client - Burn-out Invisible\nProfil initial : stress=75, engagement=80, satisfaction=65, risque_depart=45, fit_org=78\nContexte : 2 ans support, très engagé, volume tickets multiplié par 3 sans recrutement\nAttention : risque_depart pas élevé donc peut être ignoré malgré stress critique.\nSolution : reconnaissance publique + bonus, recrutement agent support, automatisation FAQ (30% tickets), process de triage clairs.\nRésultats 3 mois : stress=60 (-15), satisfaction=75, équipe de 3.\nLearning : engagement élevé peut masquer un stress dangereux. Ne pas ignorer stress > 70 même si risque_depart faible.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "support_client",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_detection_tardive",
+    "page_content": "CAS REEL 7 : Détection Tardive - Employé Part sans Avertissement\nProfil apparent : stress=55, engagement=65, satisfaction=70, risque_depart=40 (sous-estimé)\nContexte : 5 ans, bon performer, pas d'indication apparente de problème\nSignes manqués : moins présent dans la planification stratégique, mentionné curiosité marché, pas candidaté à opportunité interne.\nRésultat : démission surprise, projet critique bloqué 6 semaines, moral équipe impacté.\nSolution post-mortem : check-ins mensuels structurels, pulse surveys trimestriels, training manager sur signes subtils.\nLearning : risque_depart peut être sous-estimé. Croiser avec signaux comportementaux.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "senior_engineer",
+      "resolution": "negative_learning"
+    }
+  },
+  {
+    "id": "cas_retention_trop_tard",
+    "page_content": "CAS REEL 8 : Rétention Tentée Trop Tard\nProfil initial : stress=80, engagement=50, satisfaction=25, risque_depart=90\nContexte : 4 ans, dégradation progressive sur 2 ans, nouveau manager en mauvais fit, pas d'augmentation\nSituation : employé décide de démissionner, offre externe en main, entretien rétention déclenché en réaction.\nActions prises : promotion + augmentation + nouveau projet.\nRésultat : parti quand même, psychologiquement déjà sorti, préavis peu productif.\nLearning : rétention fonctionne mieux de manière proactive (score > 65) et non réactive (offre reçue). Les problèmes doivent être adressés AVANT que la décision soit prise.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "various",
+      "resolution": "negative_learning"
+    }
+  },
+  {
+    "id": "cas_transformation_equipe",
+    "page_content": "CAS REEL 9 : Transformation Entière Équipe suite Changement Manager\nProfil équipe moyen initial : stress=72, engagement=35, satisfaction=40\nContexte : manager autoritaire, turnover 50%/an pendant 2 ans, culture toxique\nCause : style command-control incompatible avec culture d'équipe, objectifs flous, pas de développement.\nSolution : transition du manager (coaching inefficace après 6 mois), nouveau manager collaboratif.\nRésultats 6 mois : stress=50, engagement=55, satisfaction=65\nRésultats 12 mois : stress=45, engagement=70, satisfaction=75, turnover=0%\nLearning : parfois un seul changement de manager transforme toute l'équipe.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "equipe_entiere",
+      "resolution": "positive_transformation"
+    }
+  },
+  {
+    "id": "cas_profil_exemplaire",
+    "page_content": "CAS REEL 10 : Profil Exemplaire - Développement vers Leadership\nProfil initial : stress=15, engagement=85, satisfaction=85, fit_org=90, risque_depart=10\nContexte : 3 ans, excellent contributeur individuel, mentor informel des juniors\nStratégie développement : rôle mentor formel pour 5 juniors, lead design nouvelle plateforme, rotation manager 6 mois, formation leadership trimestrielle.\nRésultats 18 mois : promu staff engineer puis engineering manager, leads équipe 15 personnes.\nImpact : 8 mentorés promus, plateforme livrée, retention équipe 95%.\nLearning : les profils exemplaires sont des multiplicateurs. Investir dans leur croissance = ROI maximum.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "engineer",
+      "resolution": "positive_growth"
+    }
+  },
+  {
+    "id": "cas_retour_conge_parental",
+    "page_content": "CAS REEL 11 : Réintégration après Congé Parental\nProfil avant congé : stress=40, engagement=75, satisfaction=80, 5 ans ancienneté\nProfil au retour : stress=70, engagement=45, satisfaction=50, fit_org=60\nContexte : retour après 6 mois congé parental, équipe réorganisée, manager différent, projets changés.\nSupport plan : semaine 1 transfert de connaissances uniquement (pas de réunions), semaines 2-4 80% anciens projets 20% nouveaux, mois 2 60-40, mois 3 plein rôle. Buddy peer mentor 2h/semaine. Flexibilité horaire et télétravail.\nRésultats 3 mois : stress=55 (-15), engagement=60 (+15), satisfaction=70 (+20)\nRésultats 6 mois : stress=40, engagement=75, satisfaction=80, confiance restaurée.\nLearning : les retours de congé nécessitent une transition structurée, pas de plongée directe.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "engineer",
+      "resolution": "positive_return"
+    }
+  },
+  {
+    "id": "cas_rh_surcharge",
+    "page_content": "CAS REEL 12 : Responsable RH - Surcharge lors de Forte Croissance\nProfil initial : stress=82, engagement=70, satisfaction=60, risque_depart=70, fit_org=75\nContexte : 1 RH pour 150 personnes, recrutement +50 personnes par an, processus non matures\nCause : croissance non accompagnée, tout manuel, pas de délégation possible\nSolution : mois 1 recrutement HR coordinator, mois 2 automatisation SIRH, mois 3 documentation procédures + délégation, mois 4 formation coordinateur.\nRésultats 3 mois : stress=62 (-20), engagement=80, satisfaction=75\nRésultats 12 mois : stress=50, équipe RH scalable, qualité services améliorée.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "rh",
+      "resolution": "positive"
+    }
+  },
+  {
+    "id": "cas_commercial_fit_faible",
+    "page_content": "CAS REEL 13 : Commercial - Séparation Amiable pour Conflit Éthique\nProfil initial : stress=50, engagement=70, satisfaction=75, risque_depart=50, fit_org=20\nContexte : excellent commercial 150% quota, mais modèle de vente agressif incompatible avec ses valeurs éthiques.\nSituation : fit_organisation irrécupérable (structure d'entreprise = problème fondamental).\nSolution : séparation amiable, aide transition (CV, réseau, interview prep), bonus départ 6 mois salaire, knowledge transfer 4 semaines.\nLearning : parfois la séparation amiable est la meilleure solution pour les deux parties. Meilleur qu'un mauvais fit prolongé.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "commercial",
+      "resolution": "separation"
+    }
+  },
+  {
+    "id": "cas_manager_conflit_equipe",
+    "page_content": "CAS REEL 14 : Manager - Transition vers Rôle Technique\nProfil initial : stress=60, engagement=80, satisfaction=65, fit_org=25\nContexte : nouveau manager (6 mois), style command-control vs équipe culture ouverte, turnover 40%.\nTentative coaching : améliorations lentes après 6 mois.\nSolution : transition vers rôle IIC (Principal Engineer), rôle technique sans responsabilité people.\nRésultat : manager accepte et soulagement réel, équipe tranquille, nouvelle manager recrutée.\nLearning : meilleur contributeur technique ne signifie pas meilleur manager. Le redéploiement peut être gagnant-gagnant.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "manager",
+      "resolution": "transition"
+    }
+  },
+  {
+    "id": "cas_ingenieur_depart_faang",
+    "page_content": "CAS REEL 15 : Ingénieur Frontend - Départ Malgré Contre-Offre\nProfil initial : stress=70, engagement=75, satisfaction=60, risque_depart=85, fit_org=55\nContexte : 4 ans, expert frontend, offre FAANG reçue +30%, frustré par legacy code.\nActions prises : contre-offre +25% + lead modernisation frontend + liberté tech.\nRésultat : parti quand même 6 mois après (ambition tech et culture FAANG trop attractive).\nLearning : parfois la rétention est impossible si l'ambition technique dépasse ce que l'entreprise peut offrir. La détection précoce aurait permis une conversation différente plus tôt.",
+    "metadata": {
+      "type": "cas_reel",
+      "poste": "ingenieur_frontend",
+      "resolution": "negative"
+    }
+  },
+  {
+    "id": "reco_retention_urgente",
+    "page_content": "Recommandation : risque de départ élevé > 70.\nActions rapides (cette semaine) :\n- Planifier entretien de rétention dans les 48h\n- Envoyer reconnaissance écrite formelle pour un projet récent réussi\n- Identifier les 2 principales raisons du risque de départ\nActions structurelles (3-6 mois) :\n- Construire un plan de carrière sur 12 mois avec jalons trimestriels\n- Proposer avenant avec nouvelle mission ou promotion dans 60 jours\n- Programme de fidélisation : prime rétention, télétravail, formation",
+    "metadata": {
+      "type": "recommandation",
+      "dimension": "risque_depart",
+      "seuil": "eleve",
+      "short_summary": "Rétention urgente > 70. Entretien 48h, reconnaissance, plan carrière."
+    }
+  },
+  {
+    "id": "reco_burnout",
+    "page_content": "Recommandation : burn-out (stress > 85).\nActions rapides (cette semaine) :\n- Entretien individuel urgent sous 48h\n- Retirer immédiatement 1-2 projets secondaires\n- Bloquer 2h vendredi pour débriefer la charge\nActions structurelles (3-6 mois) :\n- Audit de charge sur 3 mois\n- Redistribuer 30% des tâches récurrentes\n- Instaurer point hebdo 15min manager/employé\n- Envisager arrêt maladie si nécessaire",
+    "metadata": {
+      "type": "recommandation",
+      "dimension": "stress",
+      "seuil": "burnout",
+      "short_summary": "Burn-out > 85. Entretien 48h, retirer projets, imposer pause."
+    }
+  },
+  {
+    "id": "reco_desengagement",
+    "page_content": "Recommandation : désengagement (engagement < 40).\nActions rapides (cette semaine) :\n- Confier un mini-projet transversal choisi par l'employé\n- Supprimer 2 réunions hebdo non essentielles\n- Entretien individuel pour comprendre les causes\nActions structurelles (3-6 mois) :\n- Réaffecter 20% du temps sur une mission à forte valeur ajoutée\n- Fixer objectif de montée en compétence mesurable d'ici 90 jours\n- Réduire le micro-management, augmenter l'autonomie",
+    "metadata": {
+      "type": "recommandation",
+      "dimension": "engagement",
+      "seuil": "faible",
+      "short_summary": "Engagement < 40. Mini-projet autonome, réunions moins, feedback."
+    }
+  },
+  {
+    "id": "reco_insatisfaction",
+    "page_content": "Recommandation : insatisfaction (satisfaction < 40).\nActions rapides :\n- Identifier les 3 principales sources d'insatisfaction\n- Améliorer une condition concrète immédiatement (horaires, outils, espace)\nActions structurelles :\n- Révision des conditions de travail\n- Flexibilité : télétravail, horaires aménagés\n- Revalorisation salariale si justifiée",
+    "metadata": {
+      "type": "recommandation",
+      "dimension": "satisfaction",
+      "seuil": "faible",
+      "short_summary": "Satisfaction < 40. Identifier sources, améliorer conditions, flexibilité."
+    }
+  },
+  {
+    "id": "reco_fit_faible",
+    "page_content": "Recommandation : désalignement culturel (fit_organisation < 35).\nActions rapides :\n- Entretien d'alignement sur les valeurs communes\n- Clarifier les attentes mutuelles\nActions structurelles :\n- Ajustement du poste vers une mission plus alignée\n- Intégration dans des projets transversaux\n- Programme de mentorat avec employé bien intégré\nSi pas d'amélioration après 3 mois : envisager séparation amiable ou redéploiement interne.",
+    "metadata": {
+      "type": "recommandation",
+      "dimension": "fit_organisation",
+      "seuil": "faible",
+      "short_summary": "Fit org < 35. Entretien alignement, clarifier valeurs, ajustement poste."
+    }
+  },
+  {
+    "id": "reco_profil_exemplaire",
+    "page_content": "Recommandation : profil exemplaire (stress < 20, engagement > 70, satisfaction > 65).\nActions à prioriser :\n- Reconnaissance formelle publique du travail accompli\n- Proposition de rôle de mentor pour les juniors\n- Plan d'évolution vers leadership dans les 12 mois\n- Nouveau challenge à forte valeur ajoutée (projet stratégique)\nRisque si inaction : départ vers la concurrence malgré un profil loyal.",
+    "metadata": {
+      "type": "recommandation",
+      "dimension": "engagement",
+      "seuil": "exemplaire",
+      "short_summary": "Profil exemplaire. Reconnaître, proposer mentor, préparer leadership."
+    }
+  },
+  {
+    "id": "combo_burnout_masque",
+    "page_content": "Profil : burn-out masqué.\nCondition : engagement > 70 ET stress > 80.\nL'employé est très motivé mais surchargé. Il ne se plaint pas mais s'épuise silencieusement.\nRisques : arrêt maladie brutal, départ soudain, effondrement de performance.\nSignes : travaille tard régulièrement, refuse ses congés, perfectionnisme excessif.\nActions urgentes : réduire la charge immédiatement même si l'employé refuse, imposer des pauses, suivi RH rapproché bi-mensuel.\nActions structurelles : redistribuer les tâches, fixer des limites claires, valoriser sans surcharger.",
+    "metadata": {
+      "type": "combinaison",
+      "profil": "burnout_masque",
+      "dimensions": [
+        "engagement",
+        "stress"
+      ]
+    }
+  },
+  {
+    "id": "combo_depart_cache",
+    "page_content": "Profil : départ caché.\nCondition : satisfaction > 70 ET risque_depart > 65.\nL'employé semble satisfait mais envisage de partir (opportunité externe probable).\nInterprétation : insatisfaction non exprimée ou offre externe attractive reçue.\nActions : entretien de rétention discret, discussion sur les ambitions d'évolution, contre-proposition si possible.",
+    "metadata": {
+      "type": "combinaison",
+      "profil": "depart_cache",
+      "dimensions": [
+        "satisfaction",
+        "risque_depart"
+      ]
+    }
+  },
+  {
+    "id": "combo_desalignement_engage",
+    "page_content": "Profil : désalignement culturel malgré engagement.\nCondition : fit_organisation < 25 ET engagement > 75.\nL'employé est très motivé mais ne se reconnaît pas dans la culture d'entreprise.\nRisque : départ vers une entreprise plus alignée avec ses valeurs malgré sa motivation.\nActions : clarifier les valeurs communes, proposer un rôle plus autonome, discuter de l'alignement stratégique.",
+    "metadata": {
+      "type": "combinaison",
+      "profil": "desalignement_engage",
+      "dimensions": [
+        "fit_organisation",
+        "engagement"
+      ]
+    }
+  },
+  {
+    "id": "combo_stress_satisfaction",
+    "page_content": "Profil : stress élevé malgré satisfaction.\nCondition : satisfaction > 75 ET stress > 75.\nL'employé normalise le stress. Burn-out silencieux possible à moyen terme.\nInterprétation : peut masquer une normalisation du stress ou difficulté à exprimer son mal-être.\nActions : analyse RH approfondie, ne pas se fier uniquement à la satisfaction déclarée, observer les comportements.",
+    "metadata": {
+      "type": "combinaison",
+      "profil": "stress_satisfaction",
+      "dimensions": [
+        "satisfaction",
+        "stress"
+      ]
+    }
+  },
+  {
+    "id": "combo_depart_desengagement",
+    "page_content": "Profil : départ + désengagement simultanés.\nCondition : risque_depart > 65 ET engagement < 35.\nSituation critique. L'employé est désengagé ET prêt à partir. Double signal d'alarme.\nActions urgentes :\n- Entretien de rétention immédiat sous 24-48h\n- Proposition concrète d'évolution sous 2 semaines\n- Ne pas attendre : chaque jour compte",
+    "metadata": {
+      "type": "combinaison",
+      "profil": "depart_desengagement",
+      "dimensions": [
+        "risque_depart",
+        "engagement"
+      ]
+    }
+  },
+  {
+    "id": "anomalie_reponses_extremes_neg",
+    "page_content": "Anomalie : réponses extrêmement négatives (3+ dimensions < 10).\nInterprétation possible 1 : biais de réponse négatif (questionnaire rempli sans soin).\nInterprétation possible 2 : situation de détresse sévère nécessitant intervention immédiate.\nAction : vérifier la sincérité des réponses via entretien individuel, escalader si confirmé.",
+    "metadata": {
+      "type": "anomalie",
+      "sous_type": "reponses_extremes_neg"
+    }
+  },
+  {
+    "id": "anomalie_reponses_extremes_pos",
+    "page_content": "Anomalie : réponses extrêmement positives (3+ dimensions > 90).\nInterprétation possible 1 : biais de désirabilité sociale (vouloir paraître bien).\nInterprétation possible 2 : questionnaire rempli sans sérieux.\nAction : recontacter l'employé pour validation, proposer entretien informel de vérification.",
+    "metadata": {
+      "type": "anomalie",
+      "sous_type": "reponses_extremes_pos"
+    }
+  },
+  {
+    "id": "anomalie_profil_instable",
+    "page_content": "Anomalie : profil très instable (écart > 70 pts entre dimensions).\nInterprétation : situation fragmentée, incohérences importantes entre les dimensions.\nExemple : engagement=90, stress=95, satisfaction=20, fit=80 → écart extrême.\nAction : analyse RH approfondie, entretien individuel pour comprendre les paradoxes.",
+    "metadata": {
+      "type": "anomalie",
+      "sous_type": "profil_instable"
+    }
+  },
+  {
+    "id": "anomalie_lstm",
+    "page_content": "Anomalie détectée par le modèle LSTM Autoencoder.\nSignification : le profil s'écarte significativement des patterns habituels de l'entreprise.\nLe modèle IA a détecté une combinaison de scores statistiquement inhabituelle.\nAction : attention particulière des RH, investigation manuelle recommandée, entretien de suivi.",
+    "metadata": {
+      "type": "anomalie",
+      "sous_type": "lstm"
+    }
+  },
+  {
+    "id": "anomalie_incoherence_satisfaction_depart",
+    "page_content": "Anomalie : contradiction satisfaction élevée et risque départ élevé.\nCondition : satisfaction > 70 ET risque_depart > 65.\nInterprétation : insatisfaction cachée non exprimée, ou opportunité externe très attractive.\nL'employé peut se sentir satisfait globalement mais avoir une raison précise de partir.\nAction : entretien de rétention discret, explorer les ambitions non exprimées.",
+    "metadata": {
+      "type": "anomalie",
+      "sous_type": "incoherence_sat_depart"
+    }
+  },
+  {
+    "id": "anomalie_burnout_engagement",
+    "page_content": "Anomalie : burn-out masqué par engagement.\nCondition : engagement > 70 ET stress > 80.\nSignal : profil caractéristique du burn-out par surinvestissement.\nRisque élevé : arrêt maladie soudain, départ brutal, effondrement sans prévenir.\nAction : intervention urgente même si l'employé affirme aller bien, réduire charge immédiatement.",
+    "metadata": {
+      "type": "anomalie",
+      "sous_type": "burnout_engagement"
+    }
+  },
+  {
+    "id": "bp_entretien_retention",
+    "page_content": "Bonne pratique : entretien de rétention.\nQuand : risque_depart > 65 ou signal de départ détecté.\nComment : entretien confidentiel, écoute active, pas de jugement, lieu neutre.\nQuestions clés : Qu'est-ce qui vous ferait rester ? Quelles sont vos aspirations à 2 ans ?\nDurée recommandée : 45 à 60 minutes.\nSuivi : plan d'action concret envoyé dans les 7 jours suivants.\nImpact estimé : risque_depart -15 à -25 pts si entretien réussi et actions concrètes suivies.",
+    "metadata": {
+      "type": "bonne_pratique",
+      "action": "entretien_retention",
+      "priorite": "critique"
+    }
+  },
+  {
+    "id": "bp_feedback_regulier",
+    "page_content": "Bonne pratique : feedback régulier pour améliorer l'engagement.\nFréquence recommandée : hebdomadaire 15 minutes + mensuel 45 minutes.\nFormat : 3 points positifs + 1 axe d'amélioration + 1 objectif pour la semaine.\nImpact mesuré : engagement +10 à +15 pts sur 3 mois en moyenne selon les études.\nErreur commune : feedback uniquement négatif ou uniquement lors des évaluations annuelles.",
+    "metadata": {
+      "type": "bonne_pratique",
+      "action": "feedback",
+      "priorite": "haute"
+    }
+  },
+  {
+    "id": "bp_plan_carriere",
+    "page_content": "Bonne pratique : plan de développement de carrière.\nQuand déclencher : engagement < 50 ou risque_depart > 50.\nContenu : objectifs à 6 mois, 1 an, 3 ans + jalons mesurables + formations identifiées + promotions cibles.\nDurée construction : 2 entretiens de 1h espacés d'une semaine.\nImpact estimé : risque_depart -15 à -20 pts, engagement +10 à +15 pts sur 6 mois.",
+    "metadata": {
+      "type": "bonne_pratique",
+      "action": "plan_carriere",
+      "priorite": "haute"
+    }
+  },
+  {
+    "id": "bp_detection_precoce",
+    "page_content": "Bonne pratique : détection précoce des problèmes.\nOutils : pulse surveys mensuels, check-ins bimensuels, observation comportement.\nSignes d'alerte précoces : absentéisme croissant, moins de participation, énergie en baisse.\nPrincipe : intervention facile à score 40 pts vs intervention urgente à score 80 pts.\nRègle d'or : ne jamais attendre l'évaluation annuelle pour adresser un problème visible.",
+    "metadata": {
+      "type": "bonne_pratique",
+      "action": "detection_precoce",
+      "priorite": "haute"
+    }
+  },
+  {
+    "id": "bp_onboarding_90_jours",
+    "page_content": "Bonne pratique : onboarding structuré sur 90 jours.\nJour 1-30 : accueil, découverte entreprise, équipe, outils, 80% apprentissage.\nJour 31-60 : montée en autonomie, 50% apprentissage 50% production.\nJour 61-90 : autonomie complète, feedback formel, ajustement objectifs.\nBuddy dédié : pair mentor pour questions informelles toute la période.\nImpact : un bon onboarding réduit de 50% le risque de départ dans les 6 premiers mois.\nSignal d'alerte : score engagement < 50 dans les 30 premiers jours = onboarding insuffisant.",
+    "metadata": {
+      "type": "bonne_pratique",
+      "action": "onboarding",
+      "priorite": "haute"
+    }
+  },
+  {
+    "id": "bp_reconnaissance_reguliere",
+    "page_content": "Bonne pratique : reconnaissance régulière.\nTypes : financière (prime, augmentation) et non financière (félicitations, autonomie, responsabilités).\nFréquence minimum : une reconnaissance formelle par mois par manager.\nLa reconnaissance non financière a un impact 3x supérieur sur l'engagement selon Gallup.\nFormes efficaces : félicitation publique en réunion, email copié à la direction, confier un projet important.\nSignal d'alerte : engagement < 40 + satisfaction < 40 = manque de reconnaissance probable.",
+    "metadata": {
+      "type": "bonne_pratique",
+      "action": "reconnaissance",
+      "priorite": "haute"
+    }
+  },
+  {
+    "id": "niveau_risque_eleve",
+    "page_content": "Niveau de risque ÉLEVÉ dans AiForms.\nConditions déclenchantes automatiques : risque_depart >= 70, stress >= 85, satisfaction <= 15.\nScore pondéré > 65 (risque_depart 30%, stress 25%, engagement 20%, satisfaction 15%, fit 10%).\nSignification : intervention RH urgente requise sous 48 heures maximum.\nNotification automatique : alerte push au manager et au dashboard RH.\nActions requises : entretien individuel, plan d'action écrit, suivi hebdomadaire.",
+    "metadata": {
+      "type": "niveau_risque",
+      "niveau": "eleve"
+    }
+  },
+  {
+    "id": "niveau_risque_moyen",
+    "page_content": "Niveau de risque MOYEN dans AiForms.\nScore pondéré entre 35 et 65.\nSignification : situation à surveiller, actions préventives recommandées.\nDélai d'action recommandé : 2 semaines.\nActions : check-in de suivi, identifier les facteurs de risque, plan préventif léger.",
+    "metadata": {
+      "type": "niveau_risque",
+      "niveau": "moyen"
+    }
+  },
+  {
+    "id": "niveau_risque_faible",
+    "page_content": "Niveau de risque FAIBLE dans AiForms.\nScore pondéré < 35.\nSignification : employé en bonne situation globale.\nAction recommandée : suivi trimestriel standard, maintenir les conditions actuelles.\nOpportunité : envisager développement et progression si engagement > 65.",
+    "metadata": {
+      "type": "niveau_risque",
+      "niveau": "faible"
+    }
+  },
+  {
+    "id": "eligibilite_conge_annuel",
+    "page_content": "Règle d'éligibilité — Congé annuel dans AiForms.\nCondition 1 : ancienneté strictement supérieure à 0 mois.\nCondition 2 : ancienneté supérieure ou égale à 3 mois pour accès standard.\nCondition 3 : solde de congés restant supérieur à 0 jour (refus automatique si solde = 0).\nCondition 4 : pas de faute disciplinaire active sur le dossier.\nScore IA : si toutes conditions remplies, score > 50% attendu. Solde 0 = score 0.",
+    "metadata": {
+      "type": "eligibilite",
+      "action": "conge_annuel"
+    }
+  },
+  {
+    "id": "eligibilite_teletravail",
+    "page_content": "Règle d'éligibilité — Télétravail dans AiForms.\nCondition 1 : performance supérieure ou égale à 2 sur 5 (évaluée par le manager).\nCondition 2 : taux d'objectifs supérieur ou égal à 50%.\nCondition 3 : pas de faute disciplinaire active.\nCondition 4 : ancienneté supérieure ou égale à 6 mois recommandée.\nSi performance < 2 : refus automatique, score maximum 35%. Si taux objectifs < 50% : refus automatique.",
+    "metadata": {
+      "type": "eligibilite",
+      "action": "teletravail"
+    }
+  },
+  {
+    "id": "eligibilite_formation",
+    "page_content": "Règle d'éligibilité — Formation dans AiForms.\nCondition 1 : ancienneté supérieure ou égale à 3 mois.\nCondition 2 : performance supérieure ou égale à 2 sur 5.\nCondition 3 : pas de faute disciplinaire active.\nSi performance < 2 : refus automatique, score maximum 30%.\nLa formation est considérée comme un investissement nécessitant un profil stable.",
+    "metadata": {
+      "type": "eligibilite",
+      "action": "formation"
+    }
+  },
+  {
+    "id": "eligibilite_demission",
+    "page_content": "Règle d'éligibilité — Démission dans AiForms.\nLa démission est un droit absolu, aucune condition d'ancienneté ou de performance requise.\nEn l'absence de faute disciplinaire : score IA minimum 70%, recommandation accordée.\nWorkflow automatique déclenché : notification RH + archivage + initiation processus de départ.",
+    "metadata": {
+      "type": "eligibilite",
+      "action": "demission"
+    }
+  },
+  {
+    "id": "eligibilite_reclamation_salaire",
+    "page_content": "Règle d'éligibilité — Réclamation salariale dans AiForms.\nCondition 1 : ancienneté supérieure ou égale à 6 mois (strictement).\nCondition 2 : pas de faute disciplinaire active.\nSi ancienneté < 6 mois : refus automatique, score maximum 30%.\nEn cas de refus : l'employé peut contacter directement le service RH via la section réclamations.",
+    "metadata": {
+      "type": "eligibilite",
+      "action": "reclamation_salaire"
+    }
+  }
+]

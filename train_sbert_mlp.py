@@ -4,6 +4,7 @@ Remplace CamemBERT par une architecture plus robuste
 """
 import pandas as pd
 import numpy as np
+import os 
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
@@ -14,6 +15,7 @@ import pickle
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
 SBERT_MODEL  = 'paraphrase-multilingual-MiniLM-L12-v2'
+SBERT_FINETUNED = 'sbert_finetuned'  # dossier apres fine-tuning Colab
 DATASET_PATH = 'dataset_camembert_rh.csv'
 MODEL_PATH   = 'sbert_mlp_model.pt'
 CONFIG_PATH  = 'sbert_mlp_config.pkl'
@@ -67,8 +69,11 @@ def main():
     df = df[df['dimension'].isin(DIMS)].dropna()
     print(f"  {len(df)} phrases chargées")
 
-    print(f"Chargement SBERT ({SBERT_MODEL})...")
-    sbert = SentenceTransformer(SBERT_MODEL)
+    print(f"Chargement SBERT...")
+    # Utiliser le modele fine-tune si disponible, sinon le modele de base
+    sbert_path = SBERT_FINETUNED if os.path.exists(SBERT_FINETUNED) else SBERT_MODEL
+    print(f"  Modele : {sbert_path}")
+    sbert = SentenceTransformer(sbert_path)
 
     print("Calcul des embeddings...")
     embeddings = sbert.encode(df['phrase'].tolist(), show_progress_bar=True, batch_size=64)

@@ -1,5 +1,13 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify , send_file
 from flask_cors import CORS
+from flask_socketio import SocketIO, emit
+from chatbot.pdf_generator import generer_pdf_rh
+from datetime import datetime  # ← vérifier que c'est bien importé en haut
+# En haut du fichier, ajouter :
+import os
+import base64
+
+from datetime import datetime
 import pickle
 import json
 import pandas as pd
@@ -10,12 +18,15 @@ from scoring_engine import (
     determiner_niveau_risque,
     DIMS_INVERSES_AFFICHAGE
 )
-from chatbot.chatbot_engine import repondre
+from chatbot.chatbot_engine import repondre, _get_notifications
+from chatbot.workflow_engine import detecter_workflow, executer_workflow
+from chatbot.voice_handler import audio_vers_texte, texte_vers_audio
 
 app = Flask(__name__)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
 CORS(app)
+socketio = SocketIO(app, cors_allowed_origins="*")
 
 # ─────────────────────────────────────────────
 # Charger le modèle
@@ -266,22 +277,98 @@ def predict_scores():
 # ─────────────────────────────────────────────
 # CHATBOT
 # ─────────────────────────────────────────────
+
 @app.route("/chatbot", methods=["POST"])
 def chatbot():
     try:
-        data       = request.json
-        question   = data.get('question', '').strip()
-        historique = data.get('historique', [])
+        data         = request.json
+        question     = data.get('question', '').strip()
+        historique   = data.get('historique', [])
+        role         = data.get('role', 'default')
+        data_demande = data.get('data_demande', None)
 
         if not question:
             return jsonify({'success': False, 'error': 'Question vide'}), 400
 
-        reponse = repondre(question, historique)
-        return jsonify({'success': True, 'reponse': reponse})
+        # Workflow automatique
+        wf = detecter_workflow(question)
+        if wf:
+            reponse = executer_workflow(wf, data_demande)
+            return jsonify({'success': True, 'type': 'workflow', 'reponse': reponse})
+
+        reponse = repondre(question, historique, role)
+        return jsonify({'success': True, 'type': 'message', 'reponse': reponse})
 
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
+# ─────────────────────────────────────────────
+# CHATBOT VOCAL
+# ─────────────────────────────────────────────
+@app.route("/chatbot/voice", methods=["POST"])
+def chatbot_voice():
+    try:
+        audio    = request.files.get('audio')
+        role     = request.form.get('role', 'default')
+        question = audio_vers_texte(audio) if audio else request.json.get('question', '')
+
+        if not question:
+            return jsonify({'success': False, 'error': 'Audio vide'}), 400
+
+        # Réponse texte
+        reponse_texte = repondre(question, [], role)
+
+        # Réponse audio
+        audio_path = texte_vers_audio(reponse_texte)
+
+        if audio_path and os.path.exists(audio_path):
+            with open(audio_path, 'rb') as f:
+                audio_b64 = base64.b64encode(f.read()).decode('utf-8')
+            os.unlink(audio_path)
+        else:
+            audio_b64 = None
+
+        return jsonify({
+            'success':   True,
+            'question':  question,   # ← ce que tu as dit
+            'reponse':   reponse_texte,
+            'audio_b64': audio_b64,  # ← audio encodé
+        })
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
+# ─────────────────────────────────────────────
+# WEBSOCKET — chatbot temps réel
+# ─────────────────────────────────────────────
+@socketio.on('message_chatbot')
+def handle_message(data):
+    question   = data.get('question', '').strip()
+    historique = data.get('historique', [])
+    role       = data.get('role', 'default')
+    user_id    = data.get('user_id', None)
+
+    if not question:
+        emit('reponse_chatbot', {'success': False, 'error': 'Question vide'})
+        return
+
+    wf = detecter_workflow(question)
+    if wf:
+        reponse = executer_workflow(wf, data.get('data_demande'))
+        emit('reponse_chatbot', {'success': True, 'type': 'workflow', 'reponse': reponse})
+        return
+
+    reponse = repondre(question, historique, role, user_id)
+    emit('reponse_chatbot', {'success': True, 'type': 'message', 'reponse': reponse})
+
+# ─────────────────────────────────────────────
+# WEBSOCKET — notifications push
+# ─────────────────────────────────────────────
+@socketio.on('subscribe_notifications')
+def handle_subscribe(data):
+    alertes = _get_notifications()
+    emit('notification_push', {'alertes': alertes})
 
 # ─────────────────────────────────────────────
 # HEALTH CHECK
@@ -289,13 +376,61 @@ def chatbot():
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({
-        "status": "ok",
+        "status":       "ok",
         "model_loaded": model is not None,
-        "accuracy": config.get("accuracy", "N/A") if config else "N/A"
+        "accuracy":     config.get("accuracy", "N/A") if config else "N/A",
+        "features":     ["chatbot", "voice", "websocket", "workflow"]
     })
+
+
+
+
+
+@app.route("/chatbot/rapport-pdf", methods=["POST"])
+def rapport_pdf():
+    try:
+        data         = request.json or {}
+        type_rapport = data.get('type', 'global')
+
+        filtres = {
+            'global':      None,
+            'risque':      {'niveauRisque': 'eleve'},
+            'stress':      {'scores.stress': {'$gte': 60}},
+            'performance': None,
+        }
+
+        filtre   = filtres.get(type_rapport, None)
+        pdf_path = generer_pdf_rh(type_rapport, filtre)
+
+        if not pdf_path or not os.path.exists(pdf_path):
+            return jsonify({'success': False, 'error': 'PDF non généré'}), 500
+
+        nom = f"rapport_{type_rapport}_{datetime.now().strftime('%Y%m%d')}.pdf"
+
+        response = send_file(
+            pdf_path,
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name=nom
+        )
+        response.headers['Access-Control-Allow-Origin']      = '*'
+        response.headers['Access-Control-Expose-Headers']    = 'Content-Disposition'
+        return response
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 # ─────────────────────────────────────────────
 # RUN
 # ─────────────────────────────────────────────
 if __name__ == "__main__":
-    app.run(port=5000, debug=False)
+    socketio.run(
+        app, 
+        host="127.0.0.1", 
+        port=5000, 
+        debug=False,
+        allow_unsafe_werkzeug=True,
+        use_reloader=False
+    )
