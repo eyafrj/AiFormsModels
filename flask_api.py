@@ -22,6 +22,14 @@ from chatbot.chatbot_engine import repondre, _get_notifications
 from chatbot.workflow_engine import detecter_workflow, executer_workflow
 from chatbot.voice_handler import audio_vers_texte, texte_vers_audio
 
+# ─── Initialisation RAG au démarrage Flask (une seule fois) ──────────────────
+try:
+    from chatbot.rag_engine import init_rag
+    init_rag()
+    print("[RAG] Embedder et collection prets")
+except Exception as e:
+    print(f"[RAG] Init Flask echouee : {e}")
+
 app = Flask(__name__)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
@@ -62,11 +70,65 @@ def map_niveau_poste(value):
             "directeur": 5
         }
         return mapping.get(value.lower(), 2)
-
     try:
         return float(value)
     except:
         return 2
+
+def predict_core(data: dict) -> dict:
+    """Logique ML commune utilisee par /predict et le workflow chatbot."""
+    contrat_map = {c: i for i, c in enumerate(config["contrat_classes"])}
+    action_map  = {a: i for i, a in enumerate(config["action_classes"])}
+    action_raw  = data.get("action", "")
+    action_norm = "conge_annuel" if action_raw == "conge_paye" else action_raw
+
+    input_dict = {
+        "anciennete_mois":         data.get("anciennete_mois", 12),
+        "type_contrat_enc":        contrat_map.get(data.get("type_contrat", "CDI"), 0),
+        "nb_absences":             data.get("nb_absences", 0),
+        "nb_retards":              data.get("nb_retards", 0),
+        "jours_absence":           data.get("jours_absence", 0),
+        "solde_conges":            data.get("solde_conges", 0),
+        "performance":             data.get("performance", 3),
+        "heures_sup":              1 if data.get("heures_sup") else 0,
+        "taux_objectifs":          data.get("taux_objectifs", 90),
+        "faute_disciplinaire":     1 if data.get("faute_disciplinaire") else 0,
+        "nb_reclamations_actives": data.get("nb_reclamations_actives", 0),
+        "niveau_poste":            map_niveau_poste(data.get("niveau_poste", 2)),
+        "action_demandee_enc":     action_map.get(action_norm, action_map.get(action_raw, 0)),
+    }
+
+    X          = pd.DataFrame([[input_dict.get(f, 0) for f in FEATURES]], columns=FEATURES)
+    proba      = model.predict_proba(X)[0]
+    prediction = model.predict(X)[0]
+    score      = round(float(proba[1]) * 100, 1)
+
+    anciennete     = input_dict["anciennete_mois"]
+    faute          = input_dict["faute_disciplinaire"]
+    solde_conges   = input_dict["solde_conges"]
+    jours_demandes = data.get("jours_demandes", data.get("joursDemandesConge", 0))
+
+    if anciennete == 0:
+        prediction = 0; score = 0.0
+    elif faute == 1:
+        prediction = 0; score = 0.0
+    elif action_raw in ["conge_annuel", "conge_paye"] and solde_conges == 0:
+        prediction = 0; score = 0.0
+    elif action_raw in ["conge_annuel", "conge_paye"] and jours_demandes > 0 and solde_conges >= jours_demandes and faute == 0:
+        prediction = 1; score = max(score, 70.0)
+
+    print(f"🤖 Prédiction en cours...")
+    print(f"📊 Résultat: {prediction} | Score: {score}%")
+    print(f"📋 Payload reçu: action={action_raw} | anciennete={input_dict['anciennete_mois']} | perf={input_dict['performance']} | niveau_poste={input_dict['niveau_poste']} | contrat={input_dict['type_contrat_enc']}")
+    print(f"📋 Détail complet: {input_dict}")
+
+    return {
+        "autorisation":      int(prediction),
+        "scoreIA":           score,
+        "recommandationIA":  "Accorder" if prediction == 1 else "Refuser",
+        "probabilite":       {"accordee": round(float(proba[1]) * 100, 1), "refusee": round(float(proba[0]) * 100, 1)},
+        "recommandations":   generate_recommendations(data, prediction, score),
+    }
 
 # ─────────────────────────────────────────────
 # API PREDICT
@@ -75,143 +137,83 @@ def map_niveau_poste(value):
 def predict():
     try:
         data = request.json
-
         if model is None or config is None:
-            return jsonify({
-                "success": False,
-                "error": "Modèle ML non disponible"
-            }), 500
-
-        print("🤖 Prédiction en cours...")
-
-        contrat_map = {c: i for i, c in enumerate(config["contrat_classes"])}
-        action_map = {a: i for i, a in enumerate(config["action_classes"])}
-
-        # Normaliser l'action : conge_paye -> conge_annuel
-        action_raw = data.get("action", "")
-        action_normalized = "conge_annuel" if action_raw == "conge_paye" else action_raw
-
-        input_dict = {
-            "anciennete_mois": data.get("anciennete_mois", 12),
-            "type_contrat_enc": contrat_map.get(data.get("type_contrat", "CDI"), 0),
-            "nb_absences": data.get("nb_absences", 0),
-            "nb_retards": data.get("nb_retards", 0),
-            "jours_absence": data.get("jours_absence", 0),
-            "solde_conges": data.get("solde_conges", 0),
-            "performance": data.get("performance", 3),
-            "heures_sup": 1 if data.get("heures_sup") else 0,
-            "taux_objectifs": data.get("taux_objectifs", 90),
-            "faute_disciplinaire": 1 if data.get("faute_disciplinaire") else 0,
-            "nb_reclamations_actives": data.get("nb_reclamations_actives", 0),
-            "niveau_poste": map_niveau_poste(data.get("niveau_poste", 2)),
-            "action_demandee_enc": action_map.get(action_normalized, action_map.get(action_raw, 0))
-        }
-
-        X = pd.DataFrame(
-            [[input_dict.get(f, 0) for f in FEATURES]],
-            columns=FEATURES
-        )
-
-        proba = model.predict_proba(X)[0]
-        prediction = model.predict(X)[0]
-        score = round(float(proba[1]) * 100, 1)
-
-        # ── Logique métier RH (override le modèle si nécessaire) ──────────────
-        action = data.get("action", "")
-        anciennete     = input_dict["anciennete_mois"]
-        nb_absences    = input_dict["nb_absences"]
-        nb_retards     = input_dict["nb_retards"]
-        faute          = input_dict["faute_disciplinaire"]
-        performance    = input_dict["performance"]
-        solde_conges   = input_dict["solde_conges"]
-        taux_objectifs = input_dict["taux_objectifs"]
-
-        # Règles de REFUS obligatoires
-        if anciennete == 0:
-            prediction = 0
-            score = 0.0
-        elif faute == 1:
-            prediction = 0
-            score = min(score, 30.0)
-        elif anciennete < 3 and action not in ["demission"]:
-            prediction = 0
-            score = min(score, 25.0)
-        elif anciennete < 6 and action == "reclamation_salaire":
-            prediction = 0
-            score = min(score, 30.0)
-        elif nb_absences > 5 and anciennete < 6:
-            prediction = 0
-            score = min(score, 35.0)
-        elif performance < 2 and anciennete < 6:
-            prediction = 0
-            score = min(score, 30.0)
-        elif action in ["conge_annuel", "conge_paye"] and solde_conges == 0:
-            prediction = 0
-            score = 0.0
-        elif action == "teletravail" and (performance < 2 or taux_objectifs < 50):
-            prediction = 0
-            score = min(score, 35.0)
-        elif action == "formation" and performance < 2:
-            prediction = 0
-            score = min(score, 30.0)
-        # Règles d'ACCEPTATION obligatoires
-        elif action == "demission" and faute == 0:
-            prediction = 1
-            score = max(score, 70.0)
-
-        print(f"📊 Résultat: {prediction} | Score: {score}%")
-
-        result = {
-            "success": True,
-            "autorisation": int(prediction),
-            "scoreIA": score,
-            "recommandationIA": "Accorder" if prediction == 1 else "Refuser",
-            "probabilite": {
-                "refusee": round(float(proba[0]) * 100, 1),
-                "accordee": round(float(proba[1]) * 100, 1)
-            },
-            "recommandations": generate_recommendations(data, prediction, score)
-        }
-
-        return jsonify(result)
-
+            return jsonify({"success": False, "error": "Modèle ML non disponible"}), 500
+        result = predict_core(data)
+        return jsonify({"success": True, **result})
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
 # ─────────────────────────────────────────────
 # Recommandations
 # ─────────────────────────────────────────────
 def generate_recommendations(data, prediction, score):
     recs = []
-    action_raw = data.get("action", "")
-    action = "conge_annuel" if action_raw == "conge_paye" else action_raw
+    action = data.get("action", "")
+    if action == "conge_paye":
+        action = "conge_annuel"
+
+    nb_reclamations = data.get("nb_reclamations_actives", 0)
+    jours_absence   = data.get("jours_absence", 0)
+    performance     = data.get("performance", 3)
+    anciennete      = data.get("anciennete_mois", 0)
+    solde           = data.get("solde_conges", 0)
 
     if prediction == 0:
-        if data.get("nb_absences", 0) > 5:
-            recs.append("⚠️ Réduire les absences")
-
-        if data.get("performance", 3) < 3:
-            recs.append("📈 Améliorer performance")
-
-        if data.get("anciennete_mois", 0) < 6:
-            recs.append("⏳ Attendre 6 mois d'ancienneté")
-
-        if data.get("solde_conges", 0) < 5 and action == "conge_annuel":
-            recs.append("🗓️ Pas assez de congés")
-
+        if anciennete < 6:
+            recs.append("⏳ Ancienneté insuffisante (minimum 6 mois recommandés)")
+        if data.get("faute_disciplinaire"):
+            recs.append("⚠️ Faute disciplinaire active : régulariser avant toute demande")
+        if action == "conge_annuel":
+            if solde == 0:
+                recs.append("🚫 Solde de congés épuisé (0 jour restant)")
+            elif solde < 5:
+                recs.append(f"🗓 Solde faible : {solde} jour(s) restant(s)")
+        if performance < 3:
+            recs.append("📈 Performance insuffisante pour cette demande")
         if not recs:
-            recs.append("📋 Voir RH")
+            recs.append("📋 Contactez le service RH pour plus d'informations")
+        return recs
+
+    # Recommandations selon le type d'action
+    if action == "demission":
+        recs.append("🚪 Démission recevable")
+        recs.append("📝 Prévoyez un préavis conformément à votre contrat")
+        recs.append("🤝 Planifiez un entretien de départ avec le RH")
+        if anciennete > 24:
+            recs.append(f"💼 Vérifiez vos droits liés à {anciennete} mois d'ancienneté")
+
+    elif action == "conge_annuel":
+        recs.append("✅ Demande de congé recevable")
+        recs.append(f"🗓 Solde restant après congé : {solde} jour(s)")
+        if solde < 5:
+            recs.append("⚠️ Solde faible, planifiez vos prochains congés avec soin")
+
+    elif action == "formation":
+        recs.append("✅ Demande de formation recevable")
+        recs.append("📚 Rapprochez-vous du RH pour choisir la formation adaptée")
+        if performance < 3:
+            recs.append("📈 Une formation pourrait améliorer votre performance")
+
+    elif action == "teletravail":
+        recs.append("✅ Demande de télétravail recevable")
+        recs.append("🏠 Assurez-vous de disposer d'un environnement de travail adéquat")
+        if performance >= 4:
+            recs.append("🌟 Bonne performance, télétravail bien justifié")
+
+    elif action == "reclamation_salaire":
+        recs.append("✅ Réclamation recevable")
+        recs.append("💰 Préparez vos justificatifs (fiches de paie, contrat)")
+        recs.append("📞 Contactez le service paie pour un suivi rapide")
 
     else:
-        recs.append("✅ Demande valide")
+        recs.append("✅ Demande recevable")
 
-        if score >= 80:
-            recs.append("🌟 Excellent profil")
-        elif score >= 60:
-            recs.append("👍 Bon profil")
+    # Alertes transversales (quel que soit le type)
+    if nb_reclamations > 5:
+        recs.append(f"⚠️ {nb_reclamations} réclamation(s) active(s) en attente de résolution")
+    if jours_absence > 30:
+        recs.append(f"📅 Taux d'absence élevé ({jours_absence} jours cette année)")
 
     return recs
 
@@ -286,17 +288,52 @@ def chatbot():
         historique   = data.get('historique', [])
         role         = data.get('role', 'default')
         data_demande = data.get('data_demande', None)
+        user_id      = data.get('user_id', None)
 
         if not question:
             return jsonify({'success': False, 'error': 'Question vide'}), 400
 
         # Workflow automatique
         wf = detecter_workflow(question)
+
+        # Continuation workflow conge : si pas de trigger mais historique demandait des dates
+        if not wf and historique:
+            dernier_bot = next(
+                (h['content'] for h in reversed(historique) if h.get('role') == 'assistant'),
+                ''
+            )
+            if isinstance(dernier_bot, str) and 'Date debut' in dernier_bot and 'solde actuel' in dernier_bot:
+                import re
+                dates = re.findall(r'\d{4}-\d{2}-\d{2}', question)
+                if dates:
+                    wf = {'nom': 'creer_notifier', 'etapes': ['valider', 'creer', 'notifier', 'confirmer']}
+                    if not data_demande:
+                        data_demande = {}
+                    data_demande['action'] = 'conge_annuel'
+                    data_demande['date_debut'] = dates[0]
+                    data_demande['date_fin']   = dates[1] if len(dates) >= 2 else dates[0]
+
         if wf:
-            reponse = executer_workflow(wf, data_demande)
+            wf_data = data_demande or {}
+            if user_id and 'user_id' not in wf_data:
+                wf_data['user_id'] = user_id
+            # Detecter le type de demande depuis la question si non fourni
+            if 'action' not in wf_data:
+                from chatbot.chatbot_engine import _detecter_type_demande
+                action_detectee = _detecter_type_demande(question)
+                if action_detectee:
+                    wf_data['action'] = action_detectee
+            # Extraire les dates depuis la question si conge_annuel
+            if wf_data.get('action') == 'conge_annuel':
+                import re
+                dates = re.findall(r'\d{4}-\d{2}-\d{2}', question)
+                if dates and 'date_debut' not in wf_data:
+                    wf_data['date_debut'] = dates[0]
+                    wf_data['date_fin']   = dates[1] if len(dates) >= 2 else dates[0]
+            reponse = executer_workflow(wf, wf_data)
             return jsonify({'success': True, 'type': 'workflow', 'reponse': reponse})
 
-        reponse = repondre(question, historique, role)
+        reponse = repondre(question, historique, role, user_id)
         return jsonify({'success': True, 'type': 'message', 'reponse': reponse})
 
     except Exception as e:
@@ -355,7 +392,24 @@ def handle_message(data):
 
     wf = detecter_workflow(question)
     if wf:
-        reponse = executer_workflow(wf, data.get('data_demande'))
+        wf_data = data.get('data_demande') or {}
+        if user_id and 'user_id' not in wf_data:
+            wf_data['user_id'] = user_id
+        if 'action' not in wf_data:
+            from chatbot.chatbot_engine import _detecter_type_demande
+            action_detectee = _detecter_type_demande(question)
+            if action_detectee:
+                wf_data['action'] = action_detectee
+        # Extraire les dates depuis la question si conge_annuel
+        if wf_data.get('action') == 'conge_annuel':
+            import re
+            dates = re.findall(r'\d{4}-\d{2}-\d{2}', question)
+            if len(dates) >= 2 and 'date_debut' not in wf_data:
+                wf_data['date_debut'] = dates[0]
+                wf_data['date_fin']   = dates[1]
+            elif len(dates) == 1 and 'date_debut' not in wf_data:
+                wf_data['date_debut'] = dates[0]
+        reponse = executer_workflow(wf, wf_data)
         emit('reponse_chatbot', {'success': True, 'type': 'workflow', 'reponse': reponse})
         return
 
@@ -381,6 +435,15 @@ def health():
         "accuracy":     config.get("accuracy", "N/A") if config else "N/A",
         "features":     ["chatbot", "voice", "websocket", "workflow"]
     })
+
+
+@app.route("/chatbot/notifications", methods=["GET"])
+def chatbot_notifications():
+    try:
+        alertes = _get_notifications()
+        return jsonify({'success': True, 'alertes': alertes})
+    except Exception as e:
+        return jsonify({'success': False, 'alertes': ''}), 500
 
 
 

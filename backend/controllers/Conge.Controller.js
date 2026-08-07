@@ -45,7 +45,7 @@ exports.getStatsEmploye = async (req, res) => {
       data: {
         nb_absences:         conges.filter(c => c.type === 'absence').length,
         nb_retards:          conges.filter(c => c.type === 'retard').length,
-        jours_absence_total: conges.filter(c => c.type !== 'retard').reduce((a, c) => a + (c.dureeJours || 0), 0),
+        jours_absence_total: conges.filter(c => c.type === 'absence' && !c.justifie).reduce((a, c) => a + (c.dureeJours || 0), 0),
         faute_disciplinaire: conges.some(c => !c.justifie && c.type === 'absence')
       }
     });
@@ -55,29 +55,20 @@ exports.getStatsEmploye = async (req, res) => {
 };
 
 // ── POST /api/conges/create ───────────────────────────────────
-// absence / retard → admin ou manager uniquement
-// conge_paye / maladie / etc → employé lui-même
 exports.createConge = async (req, res) => {
   try {
     const TYPES_ADMIN = ['absence', 'retard'];
     const role = req.user.role?.toLowerCase();
 
     if (TYPES_ADMIN.includes(req.body.type) && role === 'employee') {
-      // Double vérification en BDD au cas où le token est ancien
       const Manager = require('../models/manager.Model');
       const isManager = await Manager.findOne({ utilisateur: req.user.id });
-      if (!isManager) {
-        return res.status(403).json({
-          message: 'Seul un admin ou manager peut enregistrer une absence ou un retard.'
-        });
-      }
+      if (!isManager)
+        return res.status(403).json({ message: 'Seul un admin ou manager peut enregistrer une absence ou un retard.' });
     }
 
-    // Admin/manager passent employeeId (userId) dans le body → on cherche l'Employee
-    // Employé → on récupère son propre profil
     let employeeId = req.body.employeeId;
     if (employeeId) {
-      // employeeId peut être un userId → chercher l'Employee correspondant
       const emp = await Employee.findOne({ utilisateur: employeeId });
       if (emp) employeeId = emp._id;
     } else {
@@ -86,35 +77,31 @@ exports.createConge = async (req, res) => {
       employeeId = employee._id;
     }
 
-    // Vérification solde congés si type conge_paye
+    // Absence/retard enregistré par manager → statut Accepté automatiquement
+    const statut = TYPES_ADMIN.includes(req.body.type)
+      ? 'Accepté'
+      : (req.body.statut || 'En attente');
+
+    // Vérification solde si conge_paye
     if (req.body.type === 'conge_paye') {
       const annee = new Date().getFullYear();
-
-      // Calculer la durée demandée
-      const dateDebut  = new Date(req.body.dateDebut);
-      const dateFin    = new Date(req.body.dateFin);
+      const dateDebut = new Date(req.body.dateDebut);
+      const dateFin   = new Date(req.body.dateFin);
       const joursDemandesRaw = Math.ceil((dateFin - dateDebut) / (1000 * 60 * 60 * 24)) + 1;
-      const joursDemandes     = joursDemandesRaw > 0 ? joursDemandesRaw : 1;
-
-      // Calculer le solde disponible
       const congesPris = await Conge.find({
-        employeeId,
-        type:      'conge_paye',
-        statut:    'Accepté',
+        employeeId, type: 'conge_paye', statut: 'Accepté',
         dateDebut: { $gte: new Date(`${annee}-01-01`) }
       });
-      const joursPris  = congesPris.reduce((sum, c) => sum + (c.dureeJours || 0), 0);
-      const solde      = Math.max(0, 18 - joursPris);
-
-      if (joursDemandesRaw > solde) {
+      const joursPris = congesPris.reduce((sum, c) => sum + (c.dureeJours || 0), 0);
+      const solde     = Math.max(0, 18 - joursPris);
+      if (joursDemandesRaw > solde)
         return res.status(400).json({
           success: false,
           message: `Solde insuffisant. Vous avez ${solde} jour(s) disponible(s) mais vous demandez ${joursDemandesRaw} jour(s).`
         });
-      }
     }
 
-    const conge = new Conge({ ...req.body, employeeId });
+    const conge = new Conge({ ...req.body, employeeId, statut });
     await conge.save();
     res.status(201).json({ success: true, data: conge });
   } catch (err) {

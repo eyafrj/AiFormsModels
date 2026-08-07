@@ -42,7 +42,7 @@ async function getUserData(userId) {
 
     const nb_absences         = congesAnnee.filter(c => c.type === 'absence').length;
     const nb_retards          = congesAnnee.filter(c => c.type === 'retard').length;
-    const jours_absence       = congesAnnee.filter(c => c.type !== 'retard').reduce((sum, c) => sum + (c.dureeJours || 0), 0);
+    const jours_absence       = congesAnnee.filter(c => c.type === 'absence' && !c.justifie).reduce((sum, c) => sum + (c.dureeJours || 0), 0);
     const faute_disciplinaire = congesAnnee.some(c => c.type === 'absence' && !c.justifie);
 
     const nb_reclamations_actives = await Reclamation.countDocuments({
@@ -123,7 +123,15 @@ exports.demanderAutorisation = async (req, res) => {
                 message: `Solde de congés insuffisant. Vous n'avez plus de jours disponibles pour cette année (0/18 jours).`
             });
         }
-        const payload = { ...data, action: actionDemandee };
+        const payload = { 
+            ...data, 
+            action: actionDemandee, 
+            jours_demandes:  req.body.joursDemandesConge || 0,
+            joursDemandesConge: req.body.joursDemandesConge || 0,
+            date_debut:      req.body.dateDebut  || null,
+            date_fin:        req.body.dateFin    || null,
+            motif:           req.body.motif      || ''
+        };
 
         let mlResult;
         try {
@@ -179,6 +187,27 @@ exports.demanderAutorisation = async (req, res) => {
     } catch (error) {
         console.error('Erreur demanderAutorisation:', error);
         return res.status(500).json({ message: error.message });
+    }
+};
+
+// ── GET /api/autorisation/solde-conges ────────────────────────────────────
+exports.getSoldeConges = async (req, res) => {
+    try {
+        const userId = req.user._id || req.user.id;
+        const profil = await Employee.findOne({ utilisateur: userId }) || await Manager.findOne({ utilisateur: userId });
+        if (!profil) return res.status(404).json({ solde: 18 });
+
+        const annee = new Date().getFullYear();
+        const congesPris = await Conge.find({
+            employeeId: profil._id,
+            type:       'conge_paye',
+            statut:     'Accepté',
+            dateDebut:  { $gte: new Date(`${annee}-01-01`) }
+        });
+        const joursPris = congesPris.reduce((sum, c) => sum + (c.dureeJours || 0), 0);
+        return res.status(200).json({ solde: Math.max(0, 18 - joursPris) });
+    } catch (error) {
+        return res.status(500).json({ solde: 18 });
     }
 };
 
@@ -302,9 +331,10 @@ exports.confirmerAutorisation = async (req, res) => {
         const nodemailer = require('nodemailer');
 
         const transporter = nodemailer.createTransport({
-            service: 'gmail',
+            host: 'smtp.gmail.com',
+            port: 465,
+            secure: true,
             auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-            tls: { rejectUnauthorized: false }
         });
 
         const actionLabel = {
@@ -403,6 +433,36 @@ exports.confirmerAutorisation = async (req, res) => {
         auto.confirmeePar = adminId;
         auto.vue          = true;
         await auto.save();
+
+        // Si conge_annuel accordé → créer un congé dans la collection conges
+        if (auto.actionDemandee === 'conge_annuel' && auto.statut === 'accordee') {
+            const empProfil = await Employee.findOne({ utilisateur: auto.utilisateur }) ||
+                              await Manager.findOne({ utilisateur: auto.utilisateur });
+            if (empProfil) {
+                // Anti-doublon strict par autorisationId
+                const existe = await Conge.findOne({ autorisationId: auto._id });
+                if (!existe) {
+                    const snap     = auto.snapshotEmployee || {};
+                    const jours    = snap.jours_demandes || snap.joursDemandesConge || 1;
+                    const dateDebut = snap.date_debut ? new Date(snap.date_debut) : new Date();
+                    const dateFin   = snap.date_fin   ? new Date(snap.date_fin)
+                        : new Date(dateDebut.getTime() + (jours - 1) * 86400000);
+                    await Conge.create({
+                        employeeId:     empProfil._id,
+                        autorisationId: auto._id,
+                        type:           'conge_paye',
+                        statut:         'Accept\u00e9',
+                        dureeJours:     jours,
+                        dateDebut,
+                        dateFin,
+                        motif:          snap.motif || 'Autorisation IA',
+                        justifie:       true,
+                        createdAt:      new Date(),
+                        updatedAt:      new Date(),
+                    });
+                }
+            }
+        }
 
         return res.status(200).json({
             success: true,
