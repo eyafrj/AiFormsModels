@@ -159,6 +159,15 @@ userController.registerManager = async (req, res) => {
       adresse, phone, imageProfile
     });
 
+    // Assigner le rôle Manager
+    let managerRole = await Role.findOne({ nom: 'Manager' });
+    if (!managerRole) {
+      managerRole = await Role.create({ nom: 'Manager', description: 'Manager role' });
+    }
+    newUser.role = managerRole._id;
+    newUser.isActive = true;
+    await newUser.save();
+
     // créer manager lié au user
     const newManager = await Manager.create({
       utilisateur: newUser._id,
@@ -390,6 +399,26 @@ userController.updateUser = async (req, res) => {
 
     const user = await User.findByIdAndUpdate(req.params.id, updateData, { returnDocument: 'after' }).select('-password');
     res.status(200).json({ message: "Profil mis à jour", user });
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};
+
+userController.getPlatformStats = async (req, res) => {
+  try {
+    const roles = await Role.find({ nom: { $in: ['Admin', 'Manager', 'Employee'] } }).select('_id nom');
+    const roleMap = {};
+    roles.forEach(r => { roleMap[r.nom.toLowerCase()] = r._id; });
+
+    const [nbAdmins, nbManagers, nbEmployees, nbActifs, nbInactifs] = await Promise.all([
+      User.countDocuments({ role: roleMap['admin'] }),
+      User.countDocuments({ role: roleMap['manager'] }),
+      User.countDocuments({ role: roleMap['employee'] }),
+      User.countDocuments({ isActive: true }),
+      User.countDocuments({ isActive: false })
+    ]);
+
+    res.status(200).json({ nbAdmins, nbManagers, nbEmployees, nbActifs, nbInactifs });
   } catch (error) {
     res.status(500).json({ message: "Erreur serveur" });
   }

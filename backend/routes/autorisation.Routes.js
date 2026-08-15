@@ -8,6 +8,9 @@ const authorize     = require('../midellware/auth').authorize;
 // POST /api/autorisation/demander
 router.post('/demander',          authMiddleware,                        autorisationController.demanderAutorisation);
 
+// GET /api/autorisation/solde-conges
+router.get('/solde-conges',       authMiddleware,                        autorisationController.getSoldeConges);
+
 // GET /api/autorisation/mes-demandes
 router.get('/mes-demandes',       authMiddleware,                        autorisationController.getMesDemandes);
 

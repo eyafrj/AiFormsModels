@@ -63,6 +63,8 @@ exports.soumettre = async (req, res) => {
                 reponse.actionsRapides        = flaskRes.data.actionsRapides;
                 reponse.actionsStructurelles  = flaskRes.data.actionsStructurelles;
                 reponse.simulationImpact      = flaskRes.data.simulationImpact;
+                reponse.anomalies             = flaskRes.data.anomalies || [];
+                reponse.nlpParQuestion        = flaskRes.data.nlpParQuestion || [];
                 await reponse.save();
             }
         } catch (flaskErr) {
@@ -155,15 +157,85 @@ exports.recalculerScores = async (req, res) => {
         reponse.actionsRapides       = flaskRes.data.actionsRapides;
         reponse.actionsStructurelles = flaskRes.data.actionsStructurelles;
         reponse.simulationImpact     = flaskRes.data.simulationImpact;
+        reponse.anomalies            = flaskRes.data.anomalies || [];
+        reponse.nlpParQuestion       = flaskRes.data.nlpParQuestion || [];
         await reponse.save();
 
-        return res.status(200).json({ success: true, scores: reponse.scores, niveauRisque: reponse.niveauRisque, actionsRapides: reponse.actionsRapides, actionsStructurelles: reponse.actionsStructurelles, simulationImpact: reponse.simulationImpact });
+        return res.status(200).json({ success: true, scores: reponse.scores, niveauRisque: reponse.niveauRisque, actionsRapides: reponse.actionsRapides, actionsStructurelles: reponse.actionsStructurelles, simulationImpact: reponse.simulationImpact, anomalies: reponse.anomalies, nlpParQuestion: reponse.nlpParQuestion });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
 };
 
-// ── GET /api/reponses/deja-repondu/:enqueteId ─────────────────
+// ── GET /api/reponses/benchmark/:enqueteId ──────────────────
+exports.getBenchmark = async (req, res) => {
+    try {
+        const reponses = await Reponse.find({ enquete: req.params.enqueteId })
+            .populate('employee', 'departement service')
+            .lean();
+
+        const dimensions = ['engagement', 'satisfaction', 'stress', 'fit_organisation', 'risque_depart'];
+
+        const avg = (arr, dim) => {
+            const vals = arr.map(r => r.scores?.[dim]).filter(v => v != null);
+            return vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
+        };
+
+        // Entreprise = toutes les réponses
+        const entreprise = {};
+        dimensions.forEach(d => { entreprise[d] = avg(reponses, d); });
+
+        // Par département
+        const parDept = {};
+        reponses.forEach(r => {
+            const dept = r.employee?.departement || 'Inconnu';
+            if (!parDept[dept]) parDept[dept] = [];
+            parDept[dept].push(r);
+        });
+        const departements = {};
+        Object.entries(parDept).forEach(([dept, reps]) => {
+            departements[dept] = {};
+            dimensions.forEach(d => { departements[dept][d] = avg(reps, d); });
+        });
+
+        // Par service (équipe)
+        const parService = {};
+        reponses.forEach(r => {
+            const svc = r.employee?.service || 'Inconnu';
+            if (!parService[svc]) parService[svc] = [];
+            parService[svc].push(r);
+        });
+        const services = {};
+        Object.entries(parService).forEach(([svc, reps]) => {
+            services[svc] = {};
+            dimensions.forEach(d => { services[svc][d] = avg(reps, d); });
+        });
+
+        // Évolution temporelle : regrouper par semaine
+        const parSemaine = {};
+        reponses.forEach(r => {
+            const d = new Date(r.dateReponse || r.createdAt);
+            const lundi = new Date(d);
+            lundi.setDate(d.getDate() - d.getDay() + 1);
+            const key = lundi.toISOString().slice(0, 10);
+            if (!parSemaine[key]) parSemaine[key] = [];
+            parSemaine[key].push(r);
+        });
+        const evolution = Object.entries(parSemaine)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([semaine, reps]) => {
+                const scores = {};
+                dimensions.forEach(d => { scores[d] = avg(reps, d); });
+                return { semaine, nb: reps.length, scores };
+            });
+
+        return res.status(200).json({ success: true, entreprise, departements, services, evolution, dimensions });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+
 exports.dejaRepondu = async (req, res) => {
     try {
         const userId = req.user._id || req.user.id;

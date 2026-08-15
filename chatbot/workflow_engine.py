@@ -79,15 +79,74 @@ def detecter_workflow(question: str) -> dict | None:
 # ── Helpers MongoDB ───────────────────────────────────────────────────────────
 
 def _predict_ml(payload: dict) -> dict:
-    """Delegue a predict_core() de flask_api pour une logique unifiee."""
-    try:
-        from flask_api import predict_core
-        return predict_core(payload)
-    except Exception as e:
-        print(f"[WORKFLOW] _predict_ml erreur : {e}")
+    """Score ML pur avec features derivees - sans aucun override."""
+    if not _charger_modele():
         return {"autorisation": 0, "scoreIA": 0, "recommandationIA": "Refuser",
                 "probabilite": {"accordee": 0, "refusee": 100}, "recommandations": []}
+    try:
+        import pandas as pd
+        contrat_map = {c: i for i, c in enumerate(_config["contrat_classes"])}
+        action_map  = {a: i for i, a in enumerate(_config["action_classes"])}
+        action_raw  = payload.get("action", "")
+        action_norm = "conge_annuel" if action_raw == "conge_paye" else action_raw
 
+        anciennete_mois = payload.get("anciennete_mois", 12)
+        nb_absences     = payload.get("nb_absences", 0)
+        performance     = payload.get("performance", 3)
+        taux_objectifs  = payload.get("taux_objectifs", 90)
+        solde_conges    = min(payload.get("solde_conges", 0), 18)
+        faute           = 1 if payload.get("faute_disciplinaire") else 0
+
+        input_dict = {
+            "anciennete_mois":         anciennete_mois,
+            "type_contrat_enc":        contrat_map.get(payload.get("type_contrat", "CDI"), 0),
+            "nb_absences":             nb_absences,
+            "nb_retards":              payload.get("nb_retards", 0),
+            "jours_absence":           payload.get("jours_absence", 0),
+            "solde_conges":            solde_conges,
+            "performance":             performance,
+            "heures_sup":              1 if payload.get("heures_sup") else 0,
+            "taux_objectifs":          taux_objectifs,
+            "faute_disciplinaire":     faute,
+            "nb_reclamations_actives": payload.get("nb_reclamations_actives", 0),
+            "niveau_poste":            payload.get("niveau_poste", 2),
+            "action_demandee_enc":     action_map.get(action_norm, action_map.get(action_raw, 0)),
+            "eligible_anciennete":     int(anciennete_mois >= 3 or action_norm == "demission"),
+            "eligible_reclamation":    int(action_norm != "reclamation_salaire" or anciennete_mois >= 6),
+            "eligible_conge":          int(action_norm != "conge_annuel" or solde_conges > 0),
+            "eligible_teletravail":    int(action_norm != "teletravail" or (performance >= 2 and taux_objectifs >= 50)),
+            "eligible_formation":      int(action_norm != "formation" or performance >= 2),
+            "sans_faute":              int(faute == 0 or action_norm == "demission"),
+            "score_profil":            round((performance / 5.0) * 0.5 + (min(taux_objectifs, 100) / 100.0) * 0.5, 3),
+            "score_anciennete":        round(min(anciennete_mois, 120) / 120.0, 3),
+            "score_absences":          round(1 - (min(nb_absences, 10) / 10.0), 3),
+            "eligible_global":         int(
+                (anciennete_mois >= 3 or action_norm == "demission") and
+                (action_norm != "reclamation_salaire" or anciennete_mois >= 6) and
+                (action_norm != "conge_annuel" or solde_conges > 0) and
+                (action_norm != "teletravail" or (performance >= 2 and taux_objectifs >= 50)) and
+                (action_norm != "formation" or performance >= 2) and
+                faute == 0
+            ),
+        }
+
+        X     = pd.DataFrame([[input_dict.get(f, 0) for f in _FEATURES]], columns=_FEATURES)
+        proba = _model.predict_proba(X)[0]
+        pred  = _model.predict(X)[0]
+        score = round(float(proba[1]) * 100, 1)
+        print(f"[WORKFLOW] Score ML pur : {score}% | {('Accorder' if pred == 1 else 'Refuser')}")
+        return {
+            "autorisation":     int(pred),
+            "scoreIA":          score,
+            "recommandationIA": "Accorder" if pred == 1 else "Refuser",
+            "probabilite":      {"accordee": round(float(proba[1]) * 100, 1), "refusee": round(float(proba[0]) * 100, 1)},
+            "recommandations":  ["Demande valide"] if pred == 1 else ["Voir RH"],
+        }
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return {"autorisation": 0, "scoreIA": 0, "recommandationIA": "Refuser",
+                "probabilite": {"accordee": 0, "refusee": 100}, "recommandations": []}
 
 def _get_anciennete(user_id: str) -> int:
     """Lit l'anciennete reelle depuis MongoDB."""
@@ -427,3 +486,5 @@ def executer_workflow(workflow: dict, data: dict = None) -> str:
         resultats.append("\nWorkflow complete avec succes.")
 
     return "\n".join(resultats)
+
+

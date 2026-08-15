@@ -6,6 +6,11 @@ from datetime import datetime  # ← vérifier que c'est bien importé en haut
 # En haut du fichier, ajouter :
 import os
 import base64
+import io
+try:
+    from pypdf import PdfReader
+except ImportError:
+    from PyPDF2 import PdfReader
 
 from datetime import datetime
 import pickle
@@ -16,6 +21,7 @@ from scoring_engine import (
     detecter_anomalies,
     generer_recommandations,
     determiner_niveau_risque,
+    analyser_nlp_textes,
     DIMS_INVERSES_AFFICHAGE
 )
 from chatbot.chatbot_engine import repondre, _get_notifications
@@ -76,26 +82,52 @@ def map_niveau_poste(value):
         return 2
 
 def predict_core(data: dict) -> dict:
-    """Logique ML commune utilisee par /predict et le workflow chatbot."""
+    """Logique ML pure - le score reflete directement la confiance du modele."""
     contrat_map = {c: i for i, c in enumerate(config["contrat_classes"])}
     action_map  = {a: i for i, a in enumerate(config["action_classes"])}
     action_raw  = data.get("action", "")
     action_norm = "conge_annuel" if action_raw == "conge_paye" else action_raw
 
+    anciennete_mois  = data.get("anciennete_mois", 12)
+    nb_absences      = data.get("nb_absences", 0)
+    performance      = data.get("performance", 3)
+    taux_objectifs   = data.get("taux_objectifs", 90)
+    solde_conges     = min(data.get("solde_conges", 0), 18)
+    faute            = 1 if data.get("faute_disciplinaire") else 0
+
     input_dict = {
-        "anciennete_mois":         data.get("anciennete_mois", 12),
+        # Features originales
+        "anciennete_mois":         anciennete_mois,
         "type_contrat_enc":        contrat_map.get(data.get("type_contrat", "CDI"), 0),
-        "nb_absences":             data.get("nb_absences", 0),
+        "nb_absences":             nb_absences,
         "nb_retards":              data.get("nb_retards", 0),
         "jours_absence":           data.get("jours_absence", 0),
-        "solde_conges":            data.get("solde_conges", 0),
-        "performance":             data.get("performance", 3),
+        "solde_conges":            solde_conges,
+        "performance":             performance,
         "heures_sup":              1 if data.get("heures_sup") else 0,
-        "taux_objectifs":          data.get("taux_objectifs", 90),
-        "faute_disciplinaire":     1 if data.get("faute_disciplinaire") else 0,
+        "taux_objectifs":          taux_objectifs,
+        "faute_disciplinaire":     faute,
         "nb_reclamations_actives": data.get("nb_reclamations_actives", 0),
         "niveau_poste":            map_niveau_poste(data.get("niveau_poste", 2)),
         "action_demandee_enc":     action_map.get(action_norm, action_map.get(action_raw, 0)),
+        # Features derivees des regles metier
+        "eligible_anciennete":  int(anciennete_mois >= 3 or action_norm == "demission"),
+        "eligible_reclamation": int(action_norm != "reclamation_salaire" or anciennete_mois >= 6),
+        "eligible_conge":       int(action_norm != "conge_annuel" or solde_conges > 0),
+        "eligible_teletravail": int(action_norm != "teletravail" or (performance >= 2 and taux_objectifs >= 50)),
+        "eligible_formation":   int(action_norm != "formation" or performance >= 2),
+        "sans_faute":           int(faute == 0 or action_norm == "demission"),
+        "score_profil":         round((performance / 5.0) * 0.5 + (min(taux_objectifs, 100) / 100.0) * 0.5, 3),
+        "score_anciennete":     round(min(anciennete_mois, 120) / 120.0, 3),
+        "score_absences":       round(1 - (min(nb_absences, 10) / 10.0), 3),
+        "eligible_global":      int(
+            (anciennete_mois >= 3 or action_norm == "demission") and
+            (action_norm != "reclamation_salaire" or anciennete_mois >= 6) and
+            (action_norm != "conge_annuel" or solde_conges > 0) and
+            (action_norm != "teletravail" or (performance >= 2 and taux_objectifs >= 50)) and
+            (action_norm != "formation" or performance >= 2) and
+            (faute == 0 or action_norm == "demission")  # demission toujours autorisee
+        ),
     }
 
     X          = pd.DataFrame([[input_dict.get(f, 0) for f in FEATURES]], columns=FEATURES)
@@ -103,31 +135,14 @@ def predict_core(data: dict) -> dict:
     prediction = model.predict(X)[0]
     score      = round(float(proba[1]) * 100, 1)
 
-    anciennete     = input_dict["anciennete_mois"]
-    faute          = input_dict["faute_disciplinaire"]
-    solde_conges   = input_dict["solde_conges"]
-    jours_demandes = data.get("jours_demandes", data.get("joursDemandesConge", 0))
-
-    if anciennete == 0:
-        prediction = 0; score = 0.0
-    elif faute == 1:
-        prediction = 0; score = 0.0
-    elif action_raw in ["conge_annuel", "conge_paye"] and solde_conges == 0:
-        prediction = 0; score = 0.0
-    elif action_raw in ["conge_annuel", "conge_paye"] and jours_demandes > 0 and solde_conges >= jours_demandes and faute == 0:
-        prediction = 1; score = max(score, 70.0)
-
-    print(f"🤖 Prédiction en cours...")
-    print(f"📊 Résultat: {prediction} | Score: {score}%")
-    print(f"📋 Payload reçu: action={action_raw} | anciennete={input_dict['anciennete_mois']} | perf={input_dict['performance']} | niveau_poste={input_dict['niveau_poste']} | contrat={input_dict['type_contrat_enc']}")
-    print(f"📋 Détail complet: {input_dict}")
+    print(f"Prediction: {prediction} | Score ML pur: {score}%")
 
     return {
-        "autorisation":      int(prediction),
-        "scoreIA":           score,
-        "recommandationIA":  "Accorder" if prediction == 1 else "Refuser",
-        "probabilite":       {"accordee": round(float(proba[1]) * 100, 1), "refusee": round(float(proba[0]) * 100, 1)},
-        "recommandations":   generate_recommendations(data, prediction, score),
+        "autorisation":     int(prediction),
+        "scoreIA":          score,
+        "recommandationIA": "Accorder" if prediction == 1 else "Refuser",
+        "probabilite":      {"accordee": round(float(proba[1]) * 100, 1), "refusee": round(float(proba[0]) * 100, 1)},
+        "recommandations":  generate_recommendations(data, prediction, score),
     }
 
 # ─────────────────────────────────────────────
@@ -218,6 +233,100 @@ def generate_recommendations(data, prediction, score):
     return recs
 
 # ─────────────────────────────────────────────
+# API ANALYZE NLP (analyse textes libres par question)
+# ─────────────────────────────────────────────
+@app.route("/analyze-nlp", methods=["POST"])
+def analyze_nlp():
+    """
+    Reçoit une liste de questions texte avec leurs réponses,
+    retourne l'analyse NLP complète (SBERT+MLP+LLM) par question.
+    Body: { questions: [{questionId, questionTexte, dimension, reponses: [str]}] }
+    """
+    try:
+        data      = request.json or {}
+        questions = data.get('questions', [])
+        if not questions:
+            return jsonify({'success': False, 'error': 'Aucune question fournie'}), 400
+
+        from scoring_engine import analyser_texte
+        import numpy as np
+
+        THEMES_MOTS = {
+            'Charge de travail': ['charge', 'surcharge', 'débordé', 'workload', 'trop de travail'],
+            'Fatigue':           ['fatigue', 'épuisé', 'fatigué', 'burn', 'vide', 'las'],
+            'Heures sup.':       ['heures sup', 'overtime', 'tard', 'week-end', 'nuit'],
+            'Management':        ['manager', 'chef', 'direction', 'management'],
+            'Équipe':            ['équipe', 'collègue', 'team', 'collaborateur'],
+            'Salaire':           ['salaire', 'rémunération', 'paie', 'prime', 'augmentation'],
+            'Évolution':         ['évolution', 'carrière', 'promotion', 'perspective'],
+            'Ambiance':          ['ambiance', 'atmosphère', 'convivial'],
+            'Reconnaissance':    ['reconnaissance', 'valorisé', 'apprécié'],
+            'Stress':            ['stress', 'pression', 'anxieux', 'angoisse'],
+            'Risque départ':     ['quitter', 'partir', 'démission', 'cherche un autre'],
+        }
+
+        resultats = []
+        for q in questions:
+            qid       = q.get('questionId', '')
+            qtexte    = q.get('questionTexte', '')
+            dimension = q.get('dimension', 'engagement')
+            reponses  = [t.strip() for t in q.get('reponses', []) if t and t.strip()]
+
+            if not reponses:
+                continue
+
+            details = []
+            scores_vals = []
+            for texte in reponses:
+                score = analyser_texte(texte, dimension)
+                # Classifier sentiment selon le score et la dimension
+                if dimension in ('stress', 'risque_depart'):
+                    # Pour stress/risque : score élevé = mauvais
+                    sentiment = 'negatif' if score >= 65 else ('neutre' if score >= 35 else 'positif')
+                else:
+                    sentiment = 'positif' if score >= 65 else ('neutre' if score >= 35 else 'negatif')
+
+                texte_lower = texte.lower()
+                themes = [t for t, mots in THEMES_MOTS.items() if any(m in texte_lower for m in mots)]
+
+                details.append({'texte': texte, 'sentiment': sentiment, 'score': round(score, 1), 'themes': themes})
+                scores_vals.append(score)
+
+            nb      = len(details)
+            nb_pos  = sum(1 for d in details if d['sentiment'] == 'positif')
+            nb_neu  = sum(1 for d in details if d['sentiment'] == 'neutre')
+            nb_neg  = sum(1 for d in details if d['sentiment'] == 'negatif')
+            score_moy = round(float(np.mean(scores_vals)), 1)
+
+            tous_themes = []
+            for d in details:
+                for t in d['themes']:
+                    if t not in tous_themes:
+                        tous_themes.append(t)
+
+            resultats.append({
+                'questionId':    qid,
+                'questionTexte': qtexte,
+                'dimension':     dimension,
+                'nbAnalyses':    nb,
+                'scoreMoyen':    score_moy,
+                'sentiments': {
+                    'positif': round(nb_pos / nb * 100),
+                    'neutre':  round(nb_neu  / nb * 100),
+                    'negatif': round(nb_neg  / nb * 100),
+                },
+                'themes':  tous_themes[:6],
+                'details': details
+            })
+
+        return jsonify({'success': True, 'nlpParQuestion': resultats})
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+# ─────────────────────────────────────────────
 # API PREDICT SCORES (Questionnaire)
 # ─────────────────────────────────────────────
 @app.route("/predict-scores", methods=["POST"])
@@ -259,6 +368,9 @@ def predict_scores():
         # 4. Déterminer le niveau de risque avec les scores AFFICHAGE
         niveau_risque = determiner_niveau_risque(scores_affichage)
 
+        # 6. Analyse NLP par question texte
+        nlp_par_question = analyser_nlp_textes(reponses)
+
         return jsonify({
             "success":              True,
             "scores":               scores_affichage,
@@ -267,7 +379,8 @@ def predict_scores():
             "actionsRapides":       actions_rapides,
             "actionsStructurelles": actions_structurelles,
             "simulationImpact":     simulation,
-            "nbTexteAnalyses":      len(textes_libres)
+            "nbTexteAnalyses":      len(textes_libres),
+            "nlpParQuestion":       nlp_par_question
         })
 
     except Exception as e:
@@ -425,28 +538,144 @@ def handle_subscribe(data):
     emit('notification_push', {'alertes': alertes})
 
 # ─────────────────────────────────────────────
-# HEALTH CHECK
+# CHATBOT RÉSUMÉ RH
 # ─────────────────────────────────────────────
-@app.route("/health", methods=["GET"])
-def health():
-    return jsonify({
-        "status":       "ok",
-        "model_loaded": model is not None,
-        "accuracy":     config.get("accuracy", "N/A") if config else "N/A",
-        "features":     ["chatbot", "voice", "websocket", "workflow"]
-    })
+@app.route("/chatbot/resume-rh", methods=["GET"])
+def resume_rh():
+    from chatbot.chatbot_engine import _db
+    try:
+        nb       = _db.employees.count_documents({})
+        agg      = list(_db.reponses.aggregate([{'$group': {'_id': None,
+            'sat':  {'$avg': '$scores.satisfaction'},
+            'perf': {'$avg': '$scores.engagement'},
+        }}]))
+        sc       = agg[0] if agg else {}
+        nb_eleve = _db.reponses.count_documents({'niveauRisque': 'eleve'})
+        return jsonify({
+            'success': True,
+            'nbEmployes':      nb,
+            'satisfactionMoy': round(sc.get('sat',  0), 1),
+            'stressEleve':     nb_eleve,
+            'risqueEleve':     nb_eleve,
+            'performanceMoy':  round(sc.get('perf', 0), 1)
+        })
+    except Exception as e:
+        return jsonify({'success': False}), 500
 
-
+# ─────────────────────────────────────────────
+# CHATBOT NOTIFICATIONS
+# ─────────────────────────────────────────────
 @app.route("/chatbot/notifications", methods=["GET"])
 def chatbot_notifications():
     try:
-        alertes = _get_notifications()
-        return jsonify({'success': True, 'alertes': alertes})
+        return jsonify({'success': True, 'alertes': _get_notifications()})
     except Exception as e:
         return jsonify({'success': False, 'alertes': ''}), 500
 
+# ─────────────────────────────────────────────
+# CHATBOT VISION — analyse capture d'écran dashboard
+# ─────────────────────────────────────────────
+@app.route("/chatbot/vision", methods=["POST"])
+def chatbot_vision():
+    try:
+        data      = request.json or {}
+        image_b64 = data.get('image_b64', '')
+        question  = data.get('question', 'Explique ce graphique RH.')
+
+        if not image_b64:
+            return jsonify({'success': False, 'error': 'Image manquante'}), 400
+
+        if ',' in image_b64:
+            header, image_b64 = image_b64.split(',', 1)
+            mime = header.split(':')[1].split(';')[0] if ':' in header else 'image/png'
+        else:
+            mime = 'image/png'
+
+        from google import genai
+        from google.genai import types
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+        system = (
+            "Tu es un assistant RH qui interprète des graphiques issus d'enquêtes AiForms. "
+            "REGLES PAR TYPE DE QUESTION : "
+            "1. ECHELLE (/100) : engagement/satisfaction/fit élevé=bon. stress/risque_depart élevé=mauvais. Seuils : vert>=65, orange 40-64, rouge<40. "
+            "2. OUI_NON : NE PAS appliquer rouge/orange/vert automatiquement. "
+            "   Le sens dépend du champ interpretation fourni : "
+            "   positif_si_haut=taux oui élevé est bon, positif_si_bas=taux non élevé est bon, neutre_sans_contexte=croiser avec autres métriques avant de conclure. "
+            "   Si interpretation absente : décris les proportions sans conclure sur bon/mauvais. "
+            "3. TEXTE_LIBRE : décris les thèmes et sentiments visibles, ne réinvente pas les réponses. "
+            "REGLE ABSOLUE : si une métrique affiche tiret ou est absente, dis qu elle n est PAS mesurée. N invente JAMAIS une valeur manquante. "
+            "Cite les chiffres EXACTS visibles sans arrondir. "
+            "Réponds en français, concis et actionnable."
+        )
+
+        contents = [
+            types.Part.from_bytes(data=base64.b64decode(image_b64), mime_type=mime),
+            f"{system}\n\nQuestion : {question}"
+        ]
+        for model_name in ['gemini-3.5-flash', 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image']:
+            try:
+                response = client.models.generate_content(model=model_name, contents=contents)
+                return jsonify({'success': True, 'reponse': response.text})
+            except Exception:
+                continue
+        return jsonify({'success': False, 'error': 'Tous les modèles vision sont indisponibles, réessayez dans quelques secondes.'}), 503
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 
+
+
+
+@app.route("/chatbot/pdf-explain", methods=["POST"])
+def chatbot_pdf_explain():
+    try:
+        data      = request.json or {}
+        pdf_b64   = data.get('pdf_b64', '')
+        question  = data.get('question', 'Explique ce rapport RH.')
+
+        if not pdf_b64:
+            return jsonify({'success': False, 'error': 'PDF manquant'}), 400
+
+        if ',' in pdf_b64:
+            _, pdf_b64 = pdf_b64.split(',', 1)
+
+        pdf_bytes = base64.b64decode(pdf_b64)
+        reader    = PdfReader(io.BytesIO(pdf_bytes))
+        texte_pdf = '\n'.join(page.extract_text() or '' for page in reader.pages)
+        texte_pdf = texte_pdf[:12000]
+
+        if not texte_pdf.strip():
+            return jsonify({'success': False, 'error': 'Impossible d\'extraire le texte du PDF.'}), 400
+
+        from google import genai
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+        prompt = (
+            "Tu es un assistant RH expert. Voici le contenu d'un rapport RH extrait d'un PDF AiForms.\n"
+            "Réponds en français, de façon concise et actionnables.\n"
+            "RÈGLES : cite les chiffres exacts, ne réinvente pas de données manquantes, "
+            "identifie les points critiques (rouge/orange) et les points positifs (vert).\n\n"
+            f"--- CONTENU DU PDF ---\n{texte_pdf}\n--- FIN ---\n\n"
+            f"Question : {question}"
+        )
+
+        for model_name in ['gemini-3.5-flash', 'gemini-flash-latest']:
+            try:
+                response = client.models.generate_content(model=model_name, contents=[prompt])
+                return jsonify({'success': True, 'reponse': response.text})
+            except Exception:
+                continue
+
+        return jsonify({'success': False, 'error': 'Service Gemini indisponible.'}), 503
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 
 @app.route("/chatbot/rapport-pdf", methods=["POST"])

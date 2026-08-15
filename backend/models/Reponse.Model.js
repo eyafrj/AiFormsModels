@@ -62,6 +62,29 @@ const ReponseSchema = new Schema({
     actionsStructurelles: [{ type: String }],
     simulationImpact:     { type: String },
 
+    // Anomalies détectées par les modèles ML
+    anomalies: [{
+        type:   { type: String },
+        titre:  { type: String },
+        detail: { type: String }
+    }],
+
+    // Analyse NLP par question texte libre
+    nlpParQuestion: [{
+        questionId:    { type: String },
+        questionTexte: { type: String },
+        dimension:     { type: String },
+        nbAnalyses:    { type: Number },
+        scoreMoyen:    { type: Number },
+        sentiments:    { positif: Number, neutre: Number, negatif: Number },
+        themes:        [{ type: String }],
+        details: [{
+            texte:     { type: String },
+            sentiment: { type: String },
+            themes:    [{ type: String }]
+        }]
+    }],
+
     // Statut de la soumission
     statut: {
         type: String,

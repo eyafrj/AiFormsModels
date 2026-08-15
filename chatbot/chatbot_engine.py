@@ -221,7 +221,18 @@ def _analyser_eligibilite(user_id: str, question: str) -> str:
 
         # Solde congés
         solde_doc = _db.soldconges.find_one({'employee': emp['_id']}) if 'soldconges' in _db.list_collection_names() else None
-        solde     = solde_doc.get('solde', 0) if solde_doc else 18  # defaut 18j
+        if solde_doc:
+            solde = solde_doc.get('solde', 0)
+        else:
+            annee_s = datetime.now().year
+            conges_pris_s = list(_db.conges.find({
+                'employeeId': emp['_id'],
+                'type':       'conge_paye',
+                'statut':     {'$in': ['Accepté', 'Accepte', 'accepte', 'accepté']},
+                'dateDebut':  {'$gte': datetime(annee_s, 1, 1)}
+            }))
+            jours_pris_s = sum(c.get('dureeJours', 0) for c in conges_pris_s)
+            solde = max(0, 18 - jours_pris_s)
 
         # Faute disciplinaire
         faute = emp.get('fauteDisciplinaire', False)
@@ -243,7 +254,25 @@ def _analyser_eligibilite(user_id: str, question: str) -> str:
         if not type_demande:
             return profil_txt + "❓ Précisez le type de demande : congé, télétravail, formation, démission, réclamation salaire."
 
-        # ── Appliquer la logique métier ────────────────────────────────
+        # ── Appel modèle ML (Random Forest) ───────────────────────
+        from chatbot.workflow_engine import _predict_ml
+        payload_ml = {
+            "anciennete_mois":     anciennete,
+            "type_contrat":        type_contrat,
+            "nb_absences":         nb_abs,
+            "nb_retards":          nb_ret,
+            "jours_absence":       nb_abs,
+            "solde_conges":        solde,
+            "performance":         performance if performance else 3,
+            "taux_objectifs":      taux_obj if taux_obj else 90,
+            "heures_sup":          False,
+            "faute_disciplinaire": faute,
+            "nb_reclamations_actives": 0,
+            "niveau_poste":        2,
+            "action":              type_demande,
+        }
+        ml = _predict_ml(payload_ml)
+
         labels = {
             'conge_annuel':       'Congé annuel',
             'teletravail':        'Télétravail',
@@ -251,57 +280,31 @@ def _analyser_eligibilite(user_id: str, question: str) -> str:
             'demission':          'Démission',
             'reclamation_salaire':'Réclamation salaire'
         }
-        label = labels.get(type_demande, type_demande)
-        refus = []
-        avertissements = []
+        label  = labels.get(type_demande, type_demande)
+        score  = ml.get('scoreIA', 0)
+        accord = ml.get('autorisation') == 1
+        proba  = ml.get('probabilite', {})
 
-        if anciennete == 0:
-            refus.append("ancienneté de 0 mois (vous venez d'arriver)")
-        elif anciennete < 3 and type_demande != 'demission':
-            refus.append(f"ancienneté insuffisante : **{anciennete} mois** (minimum requis : **3 mois**)")
-        elif anciennete < 6 and type_demande == 'reclamation_salaire':
-            refus.append(f"ancienneté insuffisante pour réclamation salaire : **{anciennete} mois** (minimum : **6 mois**)")
+        proba_txt = f"(score IA : **{score}%** | accordée : {proba.get('accordee', 0)}% / refusée : {proba.get('refusee', 0)}%)"
 
-        if faute:
-            refus.append("faute disciplinaire enregistrée sur votre dossier")
-
-        if type_demande == 'conge_annuel' and solde == 0:
-            refus.append("solde de congés épuisé (**0 jour** restant)")
-
-        if type_demande == 'teletravail':
-            if performance is not None and performance < 2:
-                refus.append(f"performance trop faible : **{performance}/5** (minimum requis : 2/5)")
-            if taux_obj is not None and taux_obj < 50:
-                refus.append(f"taux d'objectifs insuffisant : **{taux_obj}%** (minimum requis : 50%)")
-
-        if type_demande == 'formation' and performance is not None and performance < 2:
-            refus.append(f"performance insuffisante pour formation : **{performance}/5**")
-
-        if nb_abs > 5 and anciennete < 6:
-            avertissements.append(f"nombre d'absences élevé ({nb_abs}) avec ancienneté < 6 mois")
-
-        # ── Construire la réponse ───────────────────────────────────
-        if refus:
-            raisons = '\n'.join(f"  • {r}" for r in refus)
-            avert   = ('\n\n⚠️ **Points d\'attention :** ' + ', '.join(avertissements)) if avertissements else ''
+        if accord:
+            extra = f"\n  • Il vous reste **{solde} jour(s)** de congés disponibles." if type_demande == 'conge_annuel' else ""
             return (
                 profil_txt +
-                f"🚫 **{label} : probablement REFUSÉe**\n\n"
-                f"Raison(s) :\n{raisons}{avert}\n\n"
-                f"💡 Pour être éligible, vous devez corriger ces points."
+                f"✅ **{label} : probablement ACCORDÉe** {proba_txt}{extra}\n\n"
+                f"💡 Vous pouvez soumettre votre demande via **Demande IA** dans votre dashboard."
             )
         else:
-            avert = ('\n\n⚠️ **Points d\'attention :** ' + ', '.join(avertissements)) if avertissements else ''
-            extras = []
+            raison_solde = ""
             if type_demande == 'conge_annuel':
-                extras.append(f"il vous reste **{solde} jours** de congés")
-            if performance:
-                extras.append(f"performance **{performance}/5**")
-            extra_txt = (' (' + ', '.join(extras) + ')') if extras else ''
+                if solde == 0:
+                    raison_solde = "\n  • ⚠️ Solde de congés épuisé : **0 jour** restant. Vous ne pouvez pas poser de congé."
+                else:
+                    raison_solde = f"\n  • ℹ️ Solde de congés actuel : **{solde} jour(s)**. Vous pouvez demander au maximum **{solde} jour(s)**."
             return (
                 profil_txt +
-                f"✅ **{label} : probablement ACCORDÉe**{extra_txt}{avert}\n\n"
-                f"💡 Vous pouvez soumettre votre demande via **Demande IA** dans votre dashboard."
+                f"🚫 **{label} : probablement REFUSÉe** {proba_txt}{raison_solde}\n\n"
+                f"💡 Pour être éligible, vérifiez votre ancienneté, performance et solde de congés."
             )
 
     except Exception as e:
@@ -576,6 +579,8 @@ NAV_ROUTES = {
         'notifications':  {'url': '/manager/dashboard',                    'label': '🔔 Notifications'},
         'autorisations':  {'url': '/manager/autorisation',                 'label': '🤖 Autorisations IA'},
         'autorisation':   {'url': '/manager/autorisation',                 'label': '🤖 Autorisations IA'},
+        'reclamations':   {'url': '/manager/reclamations',                 'label': '📋 Réclamations'},
+        'reclamation':    {'url': '/manager/reclamations',                 'label': '📋 Réclamations'},
     },
     'rh': {
         'dashboard':      {'url': '/dashboard',                            'label': '📊 Dashboard RH'},
@@ -990,10 +995,30 @@ def _get_contexte(intention: str) -> str:
 
 def repondre(question: str, historique: list = None, role: str = "default", user_id: str = None) -> str:
 
-    # ── Sanitize ──────────────────────────────────────────────────
+    # ── Sanitize ────────────────────────────────────────────
     mots_interdits = ['doc_base', 'nav_routes', '_get_', 'import ', 'exec(', 'eval(']
     if any(m in question.lower() for m in mots_interdits):
         return "⚠️ Commande non reconnue.\n\n" + _get_suggestions(role)
+
+    # ── Filtre questions hors-sujet RH ──────────────────────────────
+    mots_rh = [
+        'employ', 'stress', 'engag', 'satisf', 'risque', 'cong', 'salaire',
+        'absent', 'performance', 'manager', 'equipe', 'équipe', 'formation',
+        'télétravail', 'teletravail', 'demission', 'démission', 'contrat',
+        'score', 'enquete', 'enquête', 'rapport', 'dashboard', 'notif',
+        'burn', 'depart', 'départ', 'retention', 'rétention', 'aiformes',
+        'rh', 'ressource', 'humain', 'anomalie', 'feedback', 'carrière',
+        'carrierre', 'poste', 'anciennet', 'reclamation', 'réclamation',
+        'autorisation', 'workflow', 'alerte', 'niveau', 'dimension', 'fit',
+        'motivation', 'qui est', 'qui sont', 'combien', 'statistique',
+        'recommendation', 'recommand', 'plan', 'action', 'que faire',
+    ]
+    if not any(m in question.lower() for m in mots_rh):
+        return (
+            "🤖 Je suis un assistant RH spécialisé pour **AiForms**.\n"
+            "Je réponds uniquement aux questions liées aux ressources humaines.\n\n"
+            + _get_suggestions(role)
+        )
 
     intention = _detecter_intention(question)
     profil    = _role_profile(role)
@@ -1005,6 +1030,26 @@ def repondre(question: str, historique: list = None, role: str = "default", user
         return (
             f"🔒 Accès restreint : votre rôle **{role}** ne permet pas d'accéder "
             f"à cette information.\nContactez votre administrateur si nécessaire."
+        )
+
+    # ── Bloquer demande IA pour manager ────────────────────────────
+    if role == 'manager' and intention in ('demande', 'eligibilite', 'regles', 'statut'):
+        return (
+            "🔒 La fonctionnalité **Demande IA** est réservée aux **employés** uniquement.\n"
+            "En tant que manager, votre rôle est de gérer et traiter les demandes de votre équipe.\n\n"
+            "Vous pouvez :\n"
+            "  • 📋 Consulter les réclamations → **Réclamations** dans le menu\n"
+            "  • 📅 Valider les congés → **Gestion Congés**\n"
+            "  • ⭐ Évaluer vos employés → **Évaluations**\n"
+            "  • 📊 Analyser les enquêtes RH → **Enquêtes RH**"
+        )
+
+    # ── Rediriger manager vers réclamations ──────────────────────────
+    if role == 'manager' and any(m in question.lower() for m in ['réclamation', 'reclamation']):
+        return (
+            "🧧 **Navigation** → 📋 Gestion des Réclamations\n"
+            "   Lien : `/manager/reclamations`\n"
+            "   *(Le système va ouvrir cette page automatiquement)*"
         )
 
     # ── Cas directs sans IA ───────────────────────────────────────
@@ -1064,10 +1109,14 @@ def repondre(question: str, historique: list = None, role: str = "default", user
         "Propose toujours une action concrète à la fin.\n\n"
         "⚠️ RÈGLE ABSOLUE : N'invente JAMAIS de noms, scores ou données RH. "
         "Utilise UNIQUEMENT les données du contexte fourni. "
-        "Si une donnée est absente, dis-le explicitement — ne calcule pas, "
-        "n'estime pas, n'invente pas.\n\n"
-        "Si la question est vague (ex: 'qui sont ?'), utilise les données "
-        "du contexte actuel pour répondre directement.\n\n"
+        "Si une donnée est absente, dis-le explicitement.\n\n"
+        "📚 UTILISATION DU CONTEXTE RAG :\n"
+        "- Si le CONTEXTE RAG contient un benchmark, une étude ou un plan d'action pertinent, "
+        "CITE-LE explicitement avec sa source (ex: 'Selon Gallup 2023...', 'D'après l'ANI 2008...'). \n"
+        "- Pour les questions sur 'c'est bien ou mal ?', compare TOUJOURS avec le benchmark RAG.\n"
+        "- Pour les questions 'que faire ?', utilise le plan d'action RAG correspondant au seuil exact.\n"
+        "- Pour les questions d'un employé sur un refus, cite la règle exacte du guide RAG.\n"
+        "- Ne répète pas les données brutes MongoDB sans les enrichir avec le contexte RAG.\n\n"
         f"Contexte rôle : {profil['prompt']}"
     )
 
@@ -1084,9 +1133,9 @@ def repondre(question: str, historique: list = None, role: str = "default", user
 
     rag_section = f"\n\n{rag_contexte}" if rag_contexte else ""
     messages.append({'role': 'user', 'content': (
-        f"Contexte données RH :\n{contexte}\n"
-        f"{api_hint}"
         f"{rag_section}\n\n"
+        f"Données RH en temps réel (MongoDB) :\n{contexte}\n"
+        f"{api_hint}\n\n"
         f"Question : {question}"
     )})
 

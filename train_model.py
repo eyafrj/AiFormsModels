@@ -9,7 +9,7 @@ from sklearn.metrics import accuracy_score, classification_report
 # ── Charger le dataset ───────────────────────────────────────────────────────
 df = pd.read_csv("dataset_final_complet.csv")
 
-# ── Encodage ─────────────────────────────────────────────────────────────────
+# ── Encodage de base ─────────────────────────────────────────────────────────
 contrat_classes = ["CDI", "CDD", "Stage", "Freelance"]
 action_classes  = ["demission", "reclamation_salaire", "conge_annuel", "teletravail", "formation"]
 
@@ -20,87 +20,172 @@ df["type_contrat_enc"]    = df["type_contrat"].map(contrat_map).fillna(0).astype
 df["action_demandee_enc"] = df["action_demandee"].map(action_map).fillna(0).astype(int)
 df["solde_conges"]        = df["solde_conges"].clip(0, 18)
 
-# ── Correction logique métier RH sur le dataset ───────────────────────────────
-def corriger_autorisation(row):
-    action      = row["action_demandee"]
-    anciennete  = row["anciennete_mois"]
-    faute       = row["faute_disciplinaire"]
-    absences    = row["nb_absences"]
-    performance = row["performance"]
-    solde       = row["solde_conges"]
-    taux        = row["taux_objectifs"]
+# ── Correction des cas metier incorrects dans le dataset ─────────────────────
+# Faute disciplinaire = refus SAUF pour demission (droit fondamental)
+df.loc[
+    (df["faute_disciplinaire"] == 1) & (df["action_demandee"] != "demission"),
+    "autorisation"
+] = 0
+# Anciennete 0 = toujours refus (sauf demission)
+df.loc[
+    (df["anciennete_mois"] == 0) & (df["action_demandee"] != "demission"),
+    "autorisation"
+] = 0
+# Solde conges = 0 pour conge_annuel = toujours refus
+df.loc[(df["action_demandee"] == "conge_annuel") & (df["solde_conges"] == 0), "autorisation"] = 0
+# Demission = toujours accordee
+df.loc[df["action_demandee"] == "demission", "autorisation"] = 1
 
-    # — Refus obligatoires —
-    if faute == 1:
-        return 0
-    if anciennete == 0:
-        return 0
-    if anciennete < 3 and action not in ["demission", "reclamation_salaire"]:
-        return 0
-    if anciennete < 6 and action == "reclamation_salaire":
-        return 0
-    if absences > 5 and anciennete < 6:
-        return 0
-    if performance < 2 and anciennete < 6:
-        return 0
-    if action == "conge_annuel" and solde == 0:
-        return 0
-    if action == "teletravail" and (performance < 2 or taux < 50):
-        return 0
-    if action == "formation" and performance < 2:
-        return 0
+print("Dataset apres corrections :")
+print(df["autorisation"].value_counts().to_dict())
+print("Faute=1 et accordee (demission uniquement) :",
+      len(df[(df["faute_disciplinaire"]==1) & (df["autorisation"]==1)]))
 
-    # — Acceptations obligatoires —
-    if action == "demission":
-        return 1
-    if action == "reclamation_salaire" and faute == 0:
-        return 1
+# ══════════════════════════════════════════════════════════════════════════════
+# NOUVELLES FEATURES DERIVEES DES REGLES METIER
+# Le modele apprend lui-meme le poids de chaque regle
+# → le score final reflete directement le niveau de confiance
+# ══════════════════════════════════════════════════════════════════════════════
 
-    # — Sinon garder la valeur originale —
-    return row["autorisation"]
+# 1. Eligibilite anciennete (regle : minimum 3 mois sauf demission)
+df["eligible_anciennete"] = (
+    (df["anciennete_mois"] >= 3) |
+    (df["action_demandee"] == "demission")
+).astype(int)
 
-df["autorisation"] = df.apply(corriger_autorisation, axis=1)
-print(f"Dataset corrigé : {df['autorisation'].value_counts().to_dict()}")
+# 2. Anciennete suffisante pour reclamation salaire (regle : 6 mois)
+df["eligible_reclamation"] = (
+    (df["action_demandee"] != "reclamation_salaire") |
+    (df["anciennete_mois"] >= 6)
+).astype(int)
+
+# 3. Solde conges suffisant pour conge annuel (regle : solde > 0)
+df["eligible_conge"] = (
+    (df["action_demandee"] != "conge_annuel") |
+    (df["solde_conges"] > 0)
+).astype(int)
+
+# 4. Profil teletravail (regle : performance >= 2 ET taux_objectifs >= 50)
+df["eligible_teletravail"] = (
+    (df["action_demandee"] != "teletravail") |
+    ((df["performance"] >= 2) & (df["taux_objectifs"] >= 50))
+).astype(int)
+
+# 5. Profil formation (regle : performance >= 2)
+df["eligible_formation"] = (
+    (df["action_demandee"] != "formation") |
+    (df["performance"] >= 2)
+).astype(int)
+
+# 6. Absence de faute disciplinaire (bloque tout SAUF demission)
+df["sans_faute"] = (
+    (df["faute_disciplinaire"] == 0) |
+    (df["action_demandee"] == "demission")
+).astype(int)
+
+# 7. Score de profil global (combine performance + taux_objectifs)
+# Normalise entre 0 et 1
+df["score_profil"] = (
+    (df["performance"] / 5.0) * 0.5 +
+    (df["taux_objectifs"].clip(0, 100) / 100.0) * 0.5
+).round(3)
+
+# 8. Score anciennete normalise (plus l'anciennete est haute, plus c'est bon)
+# Plafonne a 120 mois (10 ans)
+df["score_anciennete"] = (df["anciennete_mois"].clip(0, 120) / 120.0).round(3)
+
+# 9. Score absences (inverse : moins d'absences = meilleur score)
+# nb_absences max observe = ~10
+df["score_absences"] = (1 - (df["nb_absences"].clip(0, 10) / 10.0)).round(3)
+
+# 10. Eligibilite globale (toutes les regles respectees)
+df["eligible_global"] = (
+    df["eligible_anciennete"] &
+    df["eligible_reclamation"] &
+    df["eligible_conge"] &
+    df["eligible_teletravail"] &
+    df["eligible_formation"] &
+    df["sans_faute"]  # sans_faute inclut deja l'exception demission
+).astype(int)
+
+# ── Verification distribution ─────────────────────────────────────────────────
+print("Distribution autorisation :", df["autorisation"].value_counts().to_dict())
+print("eligible_global :", df["eligible_global"].value_counts().to_dict())
+print("Correlation eligible_global / autorisation :",
+      round(df["eligible_global"].corr(df["autorisation"]), 3))
 
 # ── Features & target ────────────────────────────────────────────────────────
 FEATURES = [
-    "anciennete_mois", "type_contrat_enc", "nb_absences", "nb_retards",
-    "jours_absence", "solde_conges", "performance",
-    "heures_sup", "taux_objectifs", "faute_disciplinaire",
-    "nb_reclamations_actives", "niveau_poste", "action_demandee_enc"
+    # Features originales
+    "anciennete_mois",
+    "type_contrat_enc",
+    "nb_absences",
+    "nb_retards",
+    "jours_absence",
+    "solde_conges",
+    "performance",
+    "heures_sup",
+    "taux_objectifs",
+    "faute_disciplinaire",
+    "nb_reclamations_actives",
+    "niveau_poste",
+    "action_demandee_enc",
+    # Nouvelles features derivees des regles metier
+    "eligible_anciennete",
+    "eligible_reclamation",
+    "eligible_conge",
+    "eligible_teletravail",
+    "eligible_formation",
+    "sans_faute",
+    "score_profil",
+    "score_anciennete",
+    "score_absences",
+    "eligible_global",
 ]
 
 X = df[FEATURES].fillna(0)
 y = df["autorisation"]
 
-# ── Entraînement ─────────────────────────────────────────────────────────────
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+# ── Entrainement ─────────────────────────────────────────────────────────────
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
 
-model = RandomForestClassifier(n_estimators=200, max_depth=10, random_state=42)
+model = RandomForestClassifier(
+    n_estimators=300,
+    max_depth=12,
+    min_samples_leaf=2,
+    random_state=42,
+    class_weight="balanced"
+)
 model.fit(X_train, y_train)
 
-# ── Évaluation ───────────────────────────────────────────────────────────────
-y_pred = model.predict(X_test)
+# ── Evaluation ───────────────────────────────────────────────────────────────
+y_pred   = model.predict(X_test)
 accuracy = round(accuracy_score(y_test, y_pred), 4)
-print(f"Accuracy: {accuracy * 100:.2f}%")
+print(f"\nAccuracy : {accuracy * 100:.2f}%")
 print(classification_report(y_test, y_pred))
 
-# ── Sauvegarder le modèle ────────────────────────────────────────────────────
+# Importance des features
+importances = pd.Series(model.feature_importances_, index=FEATURES)
+print("\nTop 10 features les plus importantes :")
+print(importances.sort_values(ascending=False).head(10).to_string())
+
+# ── Sauvegarder ──────────────────────────────────────────────────────────────
 with open("model.pkl", "wb") as f:
     pickle.dump(model, f)
 
-# ── Sauvegarder la config ────────────────────────────────────────────────────
 config = {
-    "features": FEATURES,
+    "features":        FEATURES,
     "contrat_classes": contrat_classes,
-    "action_classes": action_classes,
-    "accuracy": accuracy,
-    "model_type": "RandomForestClassifier",
+    "action_classes":  action_classes,
+    "accuracy":        accuracy,
+    "model_type":      "RandomForestClassifier",
     "trained_samples": len(df),
-    "description": "Modèle entraîné avec règles métier RH corrigées"
+    "description":     "Modele enrichi - regles metier integrees comme features"
 }
 
 with open("model_config.json", "w") as f:
     json.dump(config, f, indent=2)
 
-print("model.pkl et model_config.json sauvegardes")
+print("\nmodel.pkl et model_config.json sauvegardes")

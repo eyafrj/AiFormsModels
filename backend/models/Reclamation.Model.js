@@ -96,7 +96,13 @@ const reclamationSchema = new Schema({
     },
 
     // Commentaire du manager/RH
-    commentaireRH: { type: String }
+    commentaireRH: { type: String },
+
+    // true = contestation d'un refus, false = execution d'une autorisation accordee
+    estContestation: { type: Boolean, default: false },
+
+    // Motif de contestation (rempli par l'employe)
+    motifContestation: { type: String }
 
 }, { timestamps: true });
 

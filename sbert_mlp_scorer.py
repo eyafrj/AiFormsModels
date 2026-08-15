@@ -43,7 +43,7 @@ def _load():
         _sbert_config = pickle.load(open(CONFIG_PATH, 'rb'))
         # Utiliser le modele fine-tune si disponible
         import os
-        sbert_path = SBERT_FINETUNED if os.path.exists(SBERT_FINETUNED) else _sbert_config['sbert_model']
+        sbert_path = SBERT_FINETUNED if os.path.exists(SBERT_FINETUNED) else 'paraphrase-multilingual-MiniLM-L12-v2'
         print(f"[SBERT+MLP] Chargement : {sbert_path}")
         _sbert_model  = SentenceTransformer(sbert_path)
         _mlp_model    = MLPScorer(

@@ -3,6 +3,8 @@ const Reclamation  = require('../models/Reclamation.Model');
 const Autorisation = require('../models/Autorisation.Model');
 const Employee     = require('../models/employee.Model');
 const Conge        = require('../models/Conge.Model');
+const User         = require('../models/user.Model');
+const { sendMail } = require('../utils/sendEmail');
 
 // ── POST /api/reclamation/soumettre ──────────────────────────────────────────
 exports.soumettre = async (req, res) => {
@@ -10,18 +12,20 @@ exports.soumettre = async (req, res) => {
         const userId = req.user._id || req.user.id;
         const { autorisationId, type, ...formData } = req.body;
 
-        // 1. Vérifier que l'autorisation existe et est accordée
+        // 1. Verifier que l'autorisation existe et appartient a l'utilisateur
         const auto = await Autorisation.findOne({
             _id: autorisationId,
-            utilisateur: userId,
-            statut: 'accordee'
+            utilisateur: userId
         });
 
         if (!auto) {
             return res.status(403).json({
-                message: "Autorisation non trouvée ou non accordée. Vous devez obtenir une autorisation IA avant de soumettre une réclamation."
+                message: "Autorisation non trouvée ou accès non autorisé."
             });
         }
+
+        // Determiner si c'est une contestation (refus) ou une execution (accordee)
+        const estContestation = auto.statut === 'refusee';
 
         // 2. Vérifier qu'une réclamation n'a pas déjà été soumise pour cette autorisation
         if (auto.reclamation) {
@@ -34,7 +38,8 @@ exports.soumettre = async (req, res) => {
         const reclamationData = {
             autorisation: autorisationId,
             utilisateur: userId,
-            type
+            type,
+            estContestation
         };
 
         switch (type) {
@@ -140,8 +145,11 @@ exports.soumettre = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "Réclamation soumise avec succès.",
-            reclamation
+            message: estContestation
+                ? "Contestation soumise avec succès. Le RH examinera votre dossier."
+                : "Réclamation soumise avec succès.",
+            reclamation,
+            estContestation
         });
 
     } catch (error) {
@@ -150,7 +158,7 @@ exports.soumettre = async (req, res) => {
     }
 };
 
-// ── GET /api/reclamation/mes-reclamations ────────────────────────────────────
+// ── GET /api/reclamations/mes-reclamations ───────────────────────────────────
 exports.getMesReclamations = async (req, res) => {
     try {
         const userId = req.user._id || req.user.id;
@@ -158,6 +166,52 @@ exports.getMesReclamations = async (req, res) => {
             .sort({ createdAt: -1 })
             .populate('autorisation');
         return res.status(200).json({ success: true, reclamations });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+// ── GET /api/reclamations/toutes ─────────────────────────────────────────────
+exports.getToutes = async (req, res) => {
+    try {
+        const reclamations = await Reclamation.find()
+            .sort({ createdAt: -1 })
+            .populate('utilisateur', 'nom prenom email')
+            .populate('autorisation');
+        return res.status(200).json({ success: true, reclamations });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
+};
+
+// ── PUT /api/reclamations/traiter/:id ────────────────────────────────────────
+exports.traiter = async (req, res) => {
+    try {
+        const { statut, commentaireRH } = req.body;
+        const reclamation = await Reclamation.findByIdAndUpdate(
+            req.params.id,
+            { statut, commentaireRH },
+            { new: true }
+        ).populate('utilisateur', 'nom prenom email');
+
+        if (!reclamation) return res.status(404).json({ message: 'Réclamation introuvable.' });
+
+        // Notifier l'employé par email
+        const email = reclamation.utilisateur?.email;
+        if (email) {
+            const statutLabel = statut === 'traitee' ? 'traitée ✅' : statut === 'rejetee' ? 'rejetée ❌' : statut;
+            sendMail(
+                email,
+                `Votre réclamation a été ${statutLabel}`,
+                `<p>Bonjour ${reclamation.utilisateur.prenom},</p>
+                 <p>Votre réclamation de type <strong>${reclamation.type}</strong> a été <strong>${statutLabel}</strong>.</p>
+                 ${commentaireRH ? `<p>Commentaire RH : ${commentaireRH}</p>` : ''}
+                 <p>Cordialement, l'équipe RH</p>`,
+                true
+            );
+        }
+
+        return res.status(200).json({ success: true, reclamation });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }

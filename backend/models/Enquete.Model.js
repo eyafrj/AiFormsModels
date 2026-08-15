@@ -36,7 +36,8 @@ const QuestionSchema = new Schema({
 
     obligatoire: { type: Boolean, default: true },
     ordre:       { type: Number,  default: 0 },
-    polarite:    { type: String, enum: ['positive', 'negative'], default: 'positive' }
+    polarite:    { type: String, enum: ['positive', 'negative'], default: 'positive' },
+    interpretation: { type: String, enum: ['positif_si_haut', 'positif_si_bas', 'neutre_sans_contexte'], default: 'positif_si_haut' }
 });
 
 // ── Schéma Enquete ────────────────────────────────────────────

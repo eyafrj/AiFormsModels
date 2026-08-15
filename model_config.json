@@ -12,7 +12,17 @@
     "faute_disciplinaire",
     "nb_reclamations_actives",
     "niveau_poste",
-    "action_demandee_enc"
+    "action_demandee_enc",
+    "eligible_anciennete",
+    "eligible_reclamation",
+    "eligible_conge",
+    "eligible_teletravail",
+    "eligible_formation",
+    "sans_faute",
+    "score_profil",
+    "score_anciennete",
+    "score_absences",
+    "eligible_global"
   ],
   "contrat_classes": [
     "CDI",
@@ -27,8 +37,8 @@
     "teletravail",
     "formation"
   ],
-  "accuracy": 0.9813,
+  "accuracy": 0.9726,
   "model_type": "RandomForestClassifier",
   "trained_samples": 3470,
-  "description": "Mod\u00e8le entra\u00een\u00e9 avec r\u00e8gles m\u00e9tier RH corrig\u00e9es"
+  "description": "Modele enrichi - regles metier integrees comme features"
 }

@@ -22,6 +22,7 @@ router.get('/employees', authenticateToken, userController.getEmployees);
 
 router.post('/forgot-password', userController.forgotPassword);
 router.post('/reset-password', userController.resetPassword);
+router.get('/stats',  authenticateToken, require('../midellware/auth').authorize('superadmin'), userController.getPlatformStats);
 router.get('/all', authenticateToken, userController.getAllUsers);
 
 router.delete('/:id', authenticateToken, userController.deleteUser);
