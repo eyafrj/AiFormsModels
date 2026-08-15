@@ -26,11 +26,13 @@ COPY chatbot/ ./chatbot/
 # ── Copier les modèles IA ─────────────────────────────────────────
 COPY model.pkl .
 COPY scoring_models.pkl .
+COPY sbert_mlp_model.pt .
+COPY sbert_mlp_config.pkl .
+COPY isolation_forest.pkl .
+COPY poids_fusion_par_dimension.pkl .
 COPY model_config.json .
 COPY scoring_config.json .
-# Note: model.pkl et scoring_models.pkl doivent être téléchargés
-# depuis le stockage externe (ex: Google Drive, S3) au démarrage
-# ou ajoutés manuellement sur le serveur Render via les disques persistants
+COPY sbert_finetuned/ ./sbert_finetuned/
 
 # ── Exposer le port 5000 ──────────────────────────────────────────
 EXPOSE 5000
