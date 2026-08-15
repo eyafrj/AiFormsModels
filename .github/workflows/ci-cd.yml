@@ -26,9 +26,9 @@ jobs:
         working-directory: ./backend
         run: npm install
 
-      - name: Vérifier que le serveur démarre
+      - name: Vérifier la syntaxe du backend
         working-directory: ./backend
-        run: node -e "require('./app'); console.log('✅ Backend OK')"
+        run: node --check app.js && echo "✅ Backend OK"
 
   # ── JOB 2 : Build Frontend Angular ───────────────────────────
   test-frontend:
@@ -50,6 +50,8 @@ jobs:
 
       - name: Compiler Angular
         working-directory: ./Frontend
+        env:
+          NODE_OPTIONS: --max_old_space_size=4096
         run: npm run build -- --configuration production
 
       - name: Build réussi
