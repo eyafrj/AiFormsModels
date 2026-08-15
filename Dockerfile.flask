@@ -21,13 +21,11 @@ COPY flask_api.py .
 COPY scoring_engine.py .
 
 # ── Copier les modèles IA ─────────────────────────────────────────
-# Les fichiers .pkl contiennent les modèles entraînés
-COPY model.pkl .
 COPY model_config.json .
 COPY scoring_config.json .
-
-# Copier scoring_models.pkl s'il existe
-COPY scoring_models.pkl* ./
+# Note: model.pkl et scoring_models.pkl doivent être téléchargés
+# depuis le stockage externe (ex: Google Drive, S3) au démarrage
+# ou ajoutés manuellement sur le serveur Render via les disques persistants
 
 # ── Exposer le port 5000 ──────────────────────────────────────────
 EXPOSE 5000
