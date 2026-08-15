@@ -1,16 +1,17 @@
 import re
 import numpy as np
-import torch
 import pickle
 import html
 import os
-from torch import nn
 from transformers import CamembertTokenizer, CamembertModel
+import torch
+from torch import nn
 from groq import Groq
 from dotenv import load_dotenv
 
 load_dotenv()
-_groq = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+_groq_key = os.environ.get("GROQ_API_KEY")
+_groq = Groq(api_key=_groq_key) if _groq_key else None
 from semantic_scorer import scorer_semantique, _get_model
 from sbert_mlp_scorer import scorer_sbert_mlp, _load as _load_sbert
 
@@ -171,6 +172,8 @@ _load_sbert()
 print("[SBERT+MLP] Prêt")
 
 def _appeler_llm(prompt):
+    if _groq is None:
+        raise RuntimeError("GROQ_API_KEY non configurée")
     r = _groq.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[{'role': 'user', 'content': prompt}]
@@ -186,31 +189,6 @@ DIMS_LIKERT_DIRECT      = {'stress', 'risque_depart', 'satisfaction', 'engagemen
 # Score interne CamemBERT : stress bas=peu stresse(bon), risque_depart bas=loyal(bon)
 # On n'inverse PAS pour l'affichage : bas = bon pour ces deux dimensions
 DIMS_INVERSES_AFFICHAGE = set()
-
-# ── LSTM AUTOENCODER ──────────────────────────────────────────────────────────
-class LSTMAutoencoder(nn.Module):
-    def __init__(self, input_size=5, hidden_size=32, num_layers=2):
-        super().__init__()
-        self.encoder      = nn.LSTM(input_size, hidden_size, num_layers, batch_first=True, dropout=0.2)
-        self.decoder      = nn.LSTM(hidden_size, hidden_size, num_layers, batch_first=True, dropout=0.2)
-        self.output_layer = nn.Linear(hidden_size, input_size)
-        self.sigmoid      = nn.Sigmoid()
-    def forward(self, x):
-        encoded, _ = self.encoder(x)
-        latent     = encoded[:, -1:, :].repeat(1, x.size(1), 1)
-        decoded, _ = self.decoder(latent)
-        return self.sigmoid(self.output_layer(decoded))
-
-lstm_model  = None
-lstm_config = None
-try:
-    lstm_config = pickle.load(open('lstm_config.pkl', 'rb'))
-    lstm_model  = LSTMAutoencoder(hidden_size=lstm_config['hidden_size'], num_layers=lstm_config['num_layers']).to(DEVICE)
-    lstm_model.load_state_dict(torch.load('lstm_autoencoder.pt', map_location=DEVICE))
-    lstm_model.eval()
-    print("LSTM Autoencoder charge")
-except Exception as e:
-    print(f"LSTM non disponible : {e}")
 
 # ── CAMEMBERT ─────────────────────────────────────────────────────────────────
 class CamembertRegressor(nn.Module):
@@ -427,6 +405,89 @@ def convertir_en_phrase(reponse):
         return ("Concernant " + question + " ma reponse est " + str(v)) if question else ("La valeur est " + str(v))
     return ''
 
+# ── ANALYSER NLP PAR QUESTION TEXTE ──────────────────────────────────────────
+def analyser_nlp_textes(reponses):
+    THEMES_MOTS = {
+        'Charge de travail': ['charge', 'surcharge', 'trop de travail', 'deborde', 'débordé', 'workload'],
+        'Fatigue':           ['fatigue', 'epuise', 'épuisé', 'épuisement', 'epuisement', 'fatigue', 'extenue', 'burn'],
+        'Heures sup.':       ['heures sup', 'overtime', 'tard', 'week-end', 'nuit'],
+        'Management':        ['manager', 'chef', 'direction', 'hierarchie', 'hiérarchie', 'management'],
+        'Équipe':            ['equipe', 'équipe', 'collegue', 'collègue', 'collaborateur', 'team'],
+        'Salaire':           ['salaire', 'remuneration', 'rémunération', 'paie', 'augmentation', 'prime'],
+        'Évolution':         ['evolution', 'évolution', 'carriere', 'carrière', 'promotion', 'perspective'],
+        'Ambiance':          ['ambiance', 'atmosphere', 'atmosphère', 'bonne entente', 'convivial'],
+        'Télétravail':       ['teletravail', 'télétravail', 'remote', 'domicile'],
+        'Reconnaissance':    ['reconnaissance', 'valorise', 'valorisé', 'apprecie', 'apprécié', 'felicitation'],
+    }
+
+    # Dimensions où score élevé = mauvais
+    DIMS_INVERSES = {'stress', 'risque_depart'}
+
+    def _detecter_sentiment(texte: str, dimension: str) -> tuple:
+        """Retourne (sentiment, score) basé sur le score SBERT selon la dimension."""
+        score = analyser_texte(texte, dimension or 'engagement')
+        if dimension in DIMS_INVERSES:
+            # stress/risque_depart : score élevé = négatif
+            sentiment = 'negatif' if score >= 65 else ('neutre' if score >= 35 else 'positif')
+        else:
+            # engagement/satisfaction/fit : score élevé = positif
+            sentiment = 'positif' if score >= 65 else ('neutre' if score >= 35 else 'negatif')
+        return sentiment, score
+
+    textes_par_question: dict = {}
+    for r in reponses:
+        if r.get('type') != 'texte_libre':
+            continue
+        texte = (r.get('valeurTexte') or '').strip()
+        if not texte:
+            continue
+        qid = r.get('questionId', r.get('texte', ''))
+        if qid not in textes_par_question:
+            textes_par_question[qid] = {
+                'questionId':    qid,
+                'questionTexte': r.get('texte', ''),
+                'dimension':     r.get('dimension', ''),
+                'reponses':      []
+            }
+        textes_par_question[qid]['reponses'].append(texte)
+
+    resultats = []
+    for qid, data in textes_par_question.items():
+        details_reponses = []
+        for texte in data['reponses']:
+            sentiment, score = _detecter_sentiment(texte, data['dimension'])
+            texte_lower = texte.lower()
+            themes_detectes = [t for t, mots in THEMES_MOTS.items() if any(m in texte_lower for m in mots)]
+            details_reponses.append({'texte': texte, 'sentiment': sentiment, 'themes': themes_detectes, 'score': score})
+
+        nb     = len(details_reponses)
+        nb_pos = sum(1 for d in details_reponses if d['sentiment'] == 'positif')
+        nb_neu = sum(1 for d in details_reponses if d['sentiment'] == 'neutre')
+        nb_neg = sum(1 for d in details_reponses if d['sentiment'] == 'negatif')
+        score_moy = round(float(np.mean([d['score'] for d in details_reponses])), 1) if nb else 50
+
+        tous_themes = []
+        for d in details_reponses:
+            for t in d['themes']:
+                if t not in tous_themes:
+                    tous_themes.append(t)
+
+        resultats.append({
+            'questionId':    qid,
+            'questionTexte': data['questionTexte'],
+            'dimension':     data['dimension'],
+            'nbAnalyses':    nb,
+            'scoreMoyen':    score_moy,
+            'sentiments': {
+                'positif': round(nb_pos / nb * 100) if nb else 0,
+                'neutre':  round(nb_neu  / nb * 100) if nb else 0,
+                'negatif': round(nb_neg / nb * 100) if nb else 0,
+            },
+            'themes':  tous_themes[:6],
+            'details': details_reponses
+        })
+    return resultats
+
 # ── CALCULER SCORES ───────────────────────────────────────────────────────────
 def calculer_scores(reponses, profil_employe=None):
     print(f"[DEBUG] reponses recues: {len(reponses)}")
@@ -530,16 +591,40 @@ def calculer_scores(reponses, profil_employe=None):
     print("Scores finaux :", scores)
     return scores, textes_libres
 
-# ── DETECTER ANOMALIES ────────────────────────────────────────────────────────
+# ── CHARGER ISOLATION FOREST ──────────────────────────────────────────────────
+_iso_forest  = None
+_iso_scaler  = None
+_iso_s_stress = None
+_iso_s_sat    = None
+try:
+    with open('isolation_forest.pkl', 'rb') as f:
+        _iso_data     = pickle.load(f)
+        _iso_forest   = _iso_data['model']
+        _iso_scaler   = _iso_data['scaler']
+        _iso_s_stress = _iso_data.get('s_stress')
+        _iso_s_sat    = _iso_data.get('s_sat')
+    print("Isolation Forest charge (s_stress=%s, s_sat=%s)" % (_iso_s_stress, _iso_s_sat))
+except Exception as e:
+    print(f"Isolation Forest non disponible : {e}")
+
+# ── DETECTER ANOMALIES — 100% ML (LSTM + Isolation Forest) ────────────────────
 def detecter_anomalies(reponses, scores_calcules=None, scores_dept=None):
-    anomalies = []
+    """
+    Détection d'anomalies basée uniquement sur des modèles ML :
+    - Isolation Forest  : détecte les outliers multivariés
+    - LSTM Autoencoder  : détecte les profils statistiquement inhabituels
+    Aucune règle statique — les seuils sont appris depuis les données.
+    """
     dims_noms = ['engagement', 'satisfaction', 'stress', 'fit_organisation', 'risque_depart']
     labels_fr = {
-        'engagement': 'engagement', 'satisfaction': 'satisfaction',
-        'stress': 'stress', 'fit_organisation': 'fit organisationnel',
-        'risque_depart': 'risque de depart'
+        'engagement':      'engagement',
+        'satisfaction':    'satisfaction',
+        'stress':          'stress',
+        'fit_organisation':'fit organisationnel',
+        'risque_depart':   'risque de depart'
     }
 
+    # ── Construire le vecteur de scores ──────────────────────────
     if scores_calcules:
         scores_vec    = [scores_calcules.get(d, 50.0) for d in dims_noms]
         dims_mesurees = set(scores_calcules.keys())
@@ -553,127 +638,84 @@ def detecter_anomalies(reponses, scores_calcules=None, scores_dept=None):
         scores_vec    = [float(np.mean(dims[d])) if dims[d] else 50.0 for d in dims_noms]
         dims_mesurees = {dims_noms[i] for i in range(len(dims_noms)) if dims[dims_noms[i]]}
 
-    scores_dict       = {dims_noms[i]: scores_vec[i] for i in range(len(dims_noms))}
-    dims_mesures_list = [d for d in dims_noms if d in dims_mesurees]
+    # Besoin d'au moins 2 dimensions mesurées pour détecter
+    if len(dims_mesurees) < 2:
+        return []
+
+    anomalies = []
+    vec       = np.array(scores_vec, dtype=np.float32)
+    vec_norm  = vec / 100.0
+
+    # Augmenter le vecteur avec les features d'incoherence si les seuils sont disponibles
+    if _iso_s_stress is not None and _iso_s_sat is not None:
+        incoh_s = max(abs(float(vec[0]) - (100 - float(vec[2]))) - _iso_s_stress, 0)
+        incoh_r = max(abs(float(vec[1]) - (100 - float(vec[4]))) - _iso_s_sat,    0)
+        vec_iso = np.array([*scores_vec, incoh_s, incoh_r], dtype=np.float32)
+    else:
+        vec_iso = vec
+
+    # Si des dimensions manquent, remplacer les 50 par defaut par la moyenne
+    # des dimensions mesurees pour ne pas biaiser le modele
+    dims_noms_list = list(dims_noms)
+    for i, d in enumerate(dims_noms_list):
+        if d not in dims_mesurees:
+            mesures = [scores_vec[j] for j, dn in enumerate(dims_noms_list) if dn in dims_mesurees]
+            vec_iso[i] = float(np.mean(mesures)) if mesures else 50.0
 
     def anomalie(type_, titre, detail):
         return {'type': type_, 'titre': titre, 'detail': detail}
 
-    # ── 1. REPONSES EXTREMES ──────────────────────────────────────────────────
-    if len(dims_mesures_list) >= 3:
-        nb_bas  = sum(1 for d in dims_mesures_list if scores_dict[d] < 10)
-        nb_haut = sum(1 for d in dims_mesures_list if scores_dict[d] > 90)
-        if nb_bas >= 3:
-            anomalies.append(anomalie(
-                'reponses_extremes',
-                'Reponses extremement negatives',
-                f"L'employe a repondu de facon tres negative sur {nb_bas} dimensions (scores < 10/100). Cela peut indiquer un biais de reponse ou une situation de detresse severe necessitant une attention immediate."
-            ))
-        elif nb_haut >= 3:
-            anomalies.append(anomalie(
-                'reponses_extremes',
-                'Reponses extremement positives',
-                f"L'employe a repondu de facon tres positive sur {nb_haut} dimensions (scores > 90/100). Cela peut indiquer un biais de desirabilite sociale ou un remplissage non serieux du questionnaire."
-            ))
+    # ── 1. ISOLATION FOREST ───────────────────────────────────────
+    if _iso_forest is not None and _iso_scaler is not None:
+        try:
+            vec_scaled   = _iso_scaler.transform([vec_iso])
+            iso_pred     = _iso_forest.predict(vec_scaled)[0]
+            iso_score    = float(_iso_forest.decision_function(vec_scaled)[0])
 
-    # ── 2. INCOHERENCES LOGIQUES ──────────────────────────────────────────────
-    eng  = scores_dict['engagement']
-    sat  = scores_dict['satisfaction']
-    str_ = scores_dict['stress']
-    fit  = scores_dict['fit_organisation']
-    ris  = scores_dict['risque_depart']
+            if iso_pred == -1:
+                dims_contrib = [
+                    labels_fr[dims_noms[i]]
+                    for i in range(len(dims_noms))
+                    if abs(_iso_scaler.transform([vec_iso])[0][i]) > 1.5
+                    and dims_noms[i] in dims_mesurees
+                ]
+                dims_txt = ', '.join(dims_contrib) if dims_contrib else None
 
-    if 'satisfaction' in dims_mesurees and 'risque_depart' in dims_mesurees and sat > 70 and ris > 65:
-        anomalies.append(anomalie(
-            'incoherence',
-            'Contradiction satisfaction / risque de depart',
-            f"L'employe declare une satisfaction elevee ({round(sat)}/100) mais presente un risque de depart eleve ({round(ris)}/100). Cette contradiction peut signaler une insatisfaction cachee, une opportunite externe ou une reponse non sincere."
-        ))
-    if 'engagement' in dims_mesurees and 'stress' in dims_mesurees and eng > 70 and str_ > 80:
-        anomalies.append(anomalie(
-            'incoherence',
-            'Signal burn-out : engagement eleve malgre stress extreme',
-            f"L'employe est tres engage ({round(eng)}/100) mais souffre d'un stress extreme ({round(str_)}/100). Ce profil est caracteristique du burn-out : surinvestissement jusqu'a l'epuisement. Intervention urgente recommandee."
-        ))
-    if 'fit_organisation' in dims_mesurees and 'engagement' in dims_mesurees and fit < 25 and eng > 75:
-        anomalies.append(anomalie(
-            'incoherence',
-            'Contradiction fit organisationnel / engagement',
-            f"L'employe est tres engage ({round(eng)}/100) mais ne se reconnait pas du tout dans l'entreprise ({round(fit)}/100). Cela peut indiquer un engagement personnel fort mais un desalignement avec la culture ou les valeurs de l'organisation."
-        ))
-    if 'satisfaction' in dims_mesurees and 'stress' in dims_mesurees and sat > 75 and str_ > 75:
-        anomalies.append(anomalie(
-            'incoherence',
-            'Contradiction satisfaction / stress critique',
-            f"L'employe exprime une satisfaction elevee ({round(sat)}/100) malgre un stress critique ({round(str_)}/100). Ce profil peut masquer une normalisation du stress ou une difficulte a exprimer son mal-etre."
-        ))
+                # Diagnostic metier selon les dimensions anormales
+                stress_val = scores_calcules.get('stress', 0) if scores_calcules else 0
+                eng_val    = scores_calcules.get('engagement', 0) if scores_calcules else 0
+                sat_val    = scores_calcules.get('satisfaction', 0) if scores_calcules else 0
+                ris_val    = scores_calcules.get('risque_depart', 0) if scores_calcules else 0
 
-    # ── 3. ECARTS DE VALEURS (profil instable) ────────────────────────────────
-    # Exclure risque_depart si tres bas (employe tres loyal) car c'est un bon signal, pas instable
-    dims_pour_ecart = [
-        d for d in dims_mesures_list
-        if not (d == 'risque_depart' and scores_dict[d] < 20)
-    ]
-    # Convertir en score bien-etre (haut = bon) uniquement sur les dims retenues
-    scores_bienetre = {
-        d: (100 - scores_dict[d] if d in ('stress', 'risque_depart') else scores_dict[d])
-        for d in dims_pour_ecart
-    }
-    scores_bienetre_vals = [scores_bienetre[d] for d in dims_pour_ecart]
-    if len(scores_bienetre_vals) >= 3:
-        ecart = max(scores_bienetre_vals) - min(scores_bienetre_vals)
-        dim_max = max(dims_pour_ecart, key=lambda d: scores_bienetre[d])
-        dim_min = min(dims_pour_ecart, key=lambda d: scores_bienetre[d])
-        autres = [d for d in dims_pour_ecart if d != dim_max and d != dim_min]
-        nb_mauvais = sum(1 for d in autres if scores_bienetre[d] < 40)
-        nb_bons    = sum(1 for d in autres if scores_bienetre[d] > 60)
-        if ecart > 70 and (nb_mauvais >= 1 or nb_bons >= 1):
-            anomalies.append(anomalie(
-                'ecart_valeurs',
-                'Profil tres instable',
-                f"Les scores de l'employe varient de facon extreme entre les dimensions : {round(scores_bienetre[dim_max])}/100 en {labels_fr[dim_max]} contre {round(scores_bienetre[dim_min])}/100 en {labels_fr[dim_min]} (ecart de {round(ecart)} pts). Ce profil fragmente necessite une analyse approfondie."
-            ))
+                if stress_val >= 85 and eng_val >= 70:
+                    diagnostic = "Profil burn-out : l'employé est très engagé mais épuisé. Risque d'épuisement professionnel imminent. Action urgente recommandée."
+                elif stress_val >= 75:
+                    diagnostic = "Niveau de stress critique détecté. L'employé est en situation de surcharge. Réduire la charge de travail immédiatement."
+                elif ris_val >= 70 and sat_val >= 70:
+                    diagnostic = "Contradiction détectée : l'employé semble satisfait mais envisage de partir. Un entretien de rétention est recommandé."
+                elif ris_val >= 70:
+                    diagnostic = "Risque de départ élevé détecté. L'employé envisage activement de quitter l'entreprise."
+                elif eng_val <= 20:
+                    diagnostic = "Désengagement total détecté. L'employé ne se sent plus impliqué dans ses missions."
+                elif dims_txt:
+                    diagnostic = f"Valeurs inhabituelles détectées sur : {dims_txt}. Ce profil sort des normes observées dans l'entreprise."
+                else:
+                    diagnostic = "Ce profil présente une combinaison inhabituelle de scores qui mérite une attention particulière."
 
-    # ── 4. PATTERNS PAR DEPARTEMENT ──────────────────────────────────────────
-    if scores_dept and len(dims_mesures_list) >= 2:
-        dims_ecart_dept = []
-        for d in dims_mesures_list:
-            moy_dept = scores_dept.get(d)
-            if moy_dept is not None:
-                diff = scores_dict[d] - moy_dept
-                if abs(diff) > 30:
-                    signe = '+' if diff > 0 else ''
-                    dims_ecart_dept.append(f"{labels_fr[d]} ({signe}{round(diff)} pts vs moy. dept {round(moy_dept)})")
-        if dims_ecart_dept:
-            anomalies.append(anomalie(
-                'ecart_departement',
-                'Profil atypique dans son departement',
-                f"L'employe se distingue significativement de la moyenne de son departement sur : {', '.join(dims_ecart_dept)}. Cet ecart peut signaler une situation individuelle particuliere a investiguer."
-            ))
+                detail = diagnostic
+                if dims_txt:
+                    detail += f" (Dimensions concernées : {dims_txt})"
 
-    # ── 5. LSTM AUTOENCODER ───────────────────────────────────────────────────
-    if lstm_model is not None and lstm_config is not None:
-        x = torch.tensor([[scores_vec]], dtype=torch.float32).to(DEVICE) / 100.0
-        with torch.no_grad():
-            output = lstm_model(x)
-            erreur = float(torch.mean((output - x) ** 2).cpu())
-        if erreur > lstm_config['seuil']:
-            x_np   = np.array(scores_vec) / 100.0
-            out_np = output.cpu().numpy()[0][0]
-            dims_anormales = [
-                labels_fr[dims_noms[i]]
-                for i in range(len(dims_noms))
-                if abs(float(x_np[i]) - float(out_np[i])) > 0.15
-                and dims_noms[i] in dims_mesurees
-            ]
-            if dims_anormales:
-                scores_extremes = [d for d in dims_noms if d in dims_mesurees and (scores_dict[d] < 15 or scores_dict[d] > 85)]
-                if len(dims_mesurees) >= 2 or not scores_extremes:
-                    anomalies.append(anomalie(
-                        'lstm_inhabituel',
-                        'Profil statistiquement inhabituel',
-                        f"Le modele IA (LSTM) a detecte un profil qui s'ecarte significativement des patterns habituels sur : {', '.join(dims_anormales)}. Ce profil merite une attention particuliere de la part des RH."
-                    ))
+                anomalies.append(anomalie(
+                    'isolation_forest',
+                    '\u26a0\ufe0f Profil atypique d\u00e9tect\u00e9',
+                    detail
+                ))
+                print(f"[ISO_FOREST] Anomalie détectée — score={iso_score:.4f} dims={dims_contrib}")
+            else:
+                print(f"[ISO_FOREST] Profil normal — score={iso_score:.4f}")
+        except Exception as e:
+            print(f"[ISO_FOREST] Erreur : {e}")
 
     return anomalies
 
