@@ -19,8 +19,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # ── Copier les fichiers Flask ─────────────────────────────────────
 COPY flask_api.py .
 COPY scoring_engine.py .
+COPY chatbot/ ./chatbot/
 
 # ── Copier les modèles IA ─────────────────────────────────────────
+COPY model.pkl .
+COPY scoring_models.pkl .
 COPY model_config.json .
 COPY scoring_config.json .
 # Note: model.pkl et scoring_models.pkl doivent être téléchargés
