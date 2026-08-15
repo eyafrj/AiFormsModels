@@ -19,6 +19,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # ── Copier les fichiers Flask ─────────────────────────────────────
 COPY flask_api.py .
 COPY scoring_engine.py .
+COPY semantic_scorer.py .
+COPY sbert_mlp_scorer.py .
 COPY chatbot/ ./chatbot/
 
 # ── Copier les modèles IA ─────────────────────────────────────────
