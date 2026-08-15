@@ -10,7 +10,6 @@ backend/.env
 # Python
 __pycache__/
 *.pyc
-*.pkl
 *.csv
 venv/
 env/
