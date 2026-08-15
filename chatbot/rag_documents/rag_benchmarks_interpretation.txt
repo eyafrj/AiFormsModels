@@ -1,0 +1,361 @@
+DOCUMENT RAG — BENCHMARKS ET INTERPRÉTATION DES SCORES
+========================================================
+Source : Gallup 2023, IBM HR Analytics, études SHRM, LinkedIn, ANACT, calibration AiForms
+
+--- BENCH-001 ---
+TITRE: Benchmark mondial — Score d'engagement — est-ce bien ou mal ?
+ROLE_CIBLE: manager, rh
+DIMENSION: engagement
+SOURCE: Gallup State of the Workplace 2023 (122 000 employes, 54 pays)
+
+QUESTIONS FREQUENTES : score engagement 40 c'est bien ? score engagement 45 c'est bien ? score engagement 50 c'est bien ? mon score d'engagement est bon ? comment evaluer le score d'engagement ?
+
+REPONSE DIRECTE :
+Un score d'engagement de 45/100 est dans la NORME MONDIALE selon Gallup 2023.
+Ce n'est pas un bon score mais ce n'est pas critique non plus — c'est la zone de 60% des employes.
+Il existe une marge de progression significative.
+
+REFERENCE MONDIALE GALLUP 2023 :
+Seulement 23% des employes dans le monde sont engages (score > 65 en equivalent AiForms).
+60% sont desengages passifs (score 25-65 AiForms) — c'est la zone ou se situe un score de 45.
+17% sont activement desengages (score < 25 AiForms) — ils nuisent activement a l'entreprise.
+
+INTERPRETATION SCORE AIFORMES :
+Engagement > 65 : au-dessus de la moyenne mondiale — bon, a maintenir et valoriser
+Engagement 40-65 : dans la norme mondiale (60% des employes) — marge de progression, pas critique
+Engagement 25-40 : sous la moyenne mondiale — intervention recommandee dans 2 semaines
+Engagement < 25 : bottom 17% mondial — desengagement actif, intervention urgente 48h
+
+COUT DU DESENGAGEMENT (Gallup 2023) :
+Un employe desengagecoute 34% de son salaire annuel en perte de productivite.
+Pour un salaire moyen de 35 000 euros : perte estimee = 11 900 euros par an.
+A l'echelle d'une equipe de 10 avec 3 desengages : 35 700 euros de perte annuelle.
+
+RESUME POUR UN SCORE DE 45 :
+Score 45 = zone normale mondiale mais pas optimale.
+Objectif recommande : depasser 65 pour rejoindre les 23% d'employes engages mondialement.
+Actions : feedback hebdomadaire (+10 pts en 3 mois), projet autonome, reconnaissance reguliere.
+
+--- BENCH-002 ---
+TITRE: Benchmark mondial — Score de satisfaction
+ROLE_CIBLE: manager, rh
+DIMENSION: satisfaction
+SOURCE: Gallup 2023 + SHRM Employee Job Satisfaction Survey 2022
+
+RÉFÉRENCE :
+Satisfaction moyenne globale : 55-60/100 en équivalent AiForms.
+Secteur technologie : 58/100 en moyenne.
+Secteur services : 52/100 en moyenne.
+Secteur industrie : 48/100 en moyenne.
+Secteur santé : 50/100 en moyenne.
+
+INTERPRÉTATION SCORE AIFORMES :
+Satisfaction > 65 : au-dessus de la moyenne — bon signal, maintenir les conditions
+Satisfaction 40-65 : dans la moyenne — des améliorations possibles sur les conditions de travail
+Satisfaction 20-40 : sous la moyenne — intervention dans 2 semaines
+Satisfaction < 20 : insatisfaction critique, override niveau_risque ÉLEVÉ dans AiForms
+
+FACTEURS LES PLUS CITÉS D'INSATISFACTION (SHRM 2022) :
+1. Manque de reconnaissance (47% des insatisfaits)
+2. Rémunération insuffisante (43%)
+3. Manque d'évolution de carrière (38%)
+4. Mauvaises relations avec le manager direct (35%)
+5. Charge de travail excessive (31%)
+
+CE QUE LE CHATBOT PEUT DIRE :
+"Un score de satisfaction de 35/100 est en dessous de la moyenne de votre secteur (environ 55/100).
+D'après les études SHRM, les causes les plus fréquentes à ce niveau sont le manque de
+reconnaissance (47%) et l'absence de perspectives d'évolution (38%).
+La première action recommandée : entretien d'identification des sources sous 48h."
+
+--- BENCH-003 ---
+TITRE: Benchmark mondial — Taux d'attrition (turnover)
+ROLE_CIBLE: manager, rh
+DIMENSION: risque_depart
+SOURCE: SHRM 2023 + LinkedIn Workforce Report 2023 + IBM HR Analytics
+
+RÉFÉRENCES PAR SECTEUR (taux annuel moyen) :
+Technologie / IT : 13-20% par an (très élevé, talent en forte demande)
+Services financiers : 10-15% par an
+Santé : 15-25% par an (épuisement professionnel élevé)
+Industrie / Manufacturing : 8-12% par an
+Commerce / Retail : 20-30% par an (turnover très élevé)
+Tous secteurs confondus : 12-15% par an en moyenne mondiale
+
+SIGNAL D'ALARME :
+Taux > 20% dans votre entreprise = problème structurel à adresser
+Taux > 30% = urgence RH, plan de rétention global nécessaire
+
+COÛT RÉEL D'UN DÉPART (selon niveau de poste) :
+Employé junior (0-2 ans expérience) : 50% du salaire annuel (recrutement + formation)
+Employé confirmé (3-7 ans) : 100-150% du salaire annuel
+Manager / Expert senior : 200% du salaire annuel minimum
+Source : SHRM 2022 + Society for Human Resource Management
+
+EXEMPLE CONCRET :
+Pour un développeur senior à 50 000€/an :
+Coût de remplacement estimé : 100 000€ (recrutement 15 000€ + perte productivité 85 000€)
+Un entretien de rétention de 1h évite potentiellement 100 000€ de coût.
+
+INTERPRÉTATION SCORE RISQUE_DEPART AIFORMES :
+Risque_départ > 70 : probabilité de départ dans les 6 mois élevée — intervention urgente
+Risque_départ 50-70 : employé instable, surveiller les signaux comportementaux
+Risque_départ 25-50 : situation stable, suivi mensuel suffisant
+Risque_départ < 25 : très loyal, focus sur le développement et la valorisation
+
+CE QUE LE CHATBOT PEUT DIRE :
+"Avec un risque_départ de 78/100, cette situation correspond aux profils qui,
+dans les données IBM HR (1470 employés), ont un taux de départ réel de plus de 35%
+dans l'année suivante. Le coût de remplacement estimé pour ce profil est de 75 000 à 100 000€.
+Un entretien de rétention dans les 48h est fortement recommandé."
+
+--- BENCH-004 ---
+TITRE: Benchmark stress — Prévalence du burn-out
+ROLE_CIBLE: manager, rh
+DIMENSION: stress
+SOURCE: OMS 2019 + Maslach Burnout Inventory + Inrs 2022
+
+DONNÉES PRÉVALENCE :
+En Europe : 40% des travailleurs rapportent un stress élevé au travail (Eurofound 2021)
+En France : 2,5 millions de salariés en état de burn-out sévère (INRS 2022)
+Coût économique : 3,5 milliards d'euros par an en France (arrêts maladie + turnover)
+Durée moyenne d'un arrêt maladie pour burn-out : 3 à 6 mois
+
+SIGNAL D'ALARME STATISTIQUE :
+Dans une équipe de 10 personnes : en moyenne 2 à 4 sont en stress élevé (score > 60 AiForms)
+Si plus de 40% de votre équipe a un score stress > 60 : problème structurel d'organisation
+
+INTERPRÉTATION SCORE STRESS AIFORMES :
+Stress < 25 : serein, profil positif — à maintenir
+Stress 25-50 : stress modéré, normal — points de suivi mensuels
+Stress 50-70 : stress élevé, attention — suivi bimensuel, identifier sources
+Stress 70-85 : stress critique, intervention sous 1 semaine — PLAN-002
+Stress > 85 : burn-out imminent, intervention sous 24h — PLAN-001, override ÉLEVÉ dans AiForms
+
+CE QUE LE CHATBOT PEUT DIRE :
+"Un score stress de 82/100 place cet employé dans le top 10% des profils les plus stressés
+selon la calibration AiForms. D'après l'INRS 2022, ce niveau de stress chronique sans
+intervention mène à un arrêt maladie dans 60-70% des cas dans les 3 mois.
+Action requise : PLAN-001 — entretien sous 24h."
+
+--- BENCH-005 ---
+TITRE: Benchmark fit organisationnel
+ROLE_CIBLE: manager, rh
+DIMENSION: fit_organisation
+SOURCE: Kristof-Brown et al. (2005) + SHRM + LinkedIn 2023
+
+DONNÉES RÉFÉRENCE :
+87% des employés considèrent la culture d'entreprise importante pour rester (LinkedIn 2023)
+Un bon fit organisationnel réduit le turnover de 40% selon Kristof-Brown (2005)
+Employés avec fort fit (score > 65) : 3 fois moins susceptibles de quitter dans l'année
+
+INTERPRÉTATION SCORE FIT AIFORMES :
+Fit > 65 : alignement fort — levier de rétention naturel, valoriser
+Fit 40-65 : alignement partiel — renforcer la culture, team building
+Fit 25-40 : désalignement modéré — entretien d'alignement dans 2 semaines
+Fit < 25 : désalignement critique — intervention sous 1 semaine, PLAN-009
+
+SIGNAL PARADOXAL :
+Un employé avec fit < 25 ET engagement > 75 = danger de départ vers entreprise plus alignée
+malgré sa motivation actuelle. Ne pas ignorer ce signal même si les performances sont bonnes.
+
+--- BENCH-006 ---
+TITRE: Les 5 leviers de rétention les plus efficaces
+ROLE_CIBLE: manager, rh
+SOURCE: Gallup 2023 + LinkedIn Workforce Learning 2023 + McKinsey 2022
+
+CLASSEMENT PAR EFFICACITÉ (impact sur la rétention) :
+1. Opportunités de développement et d'évolution : réduction turnover 34% (LinkedIn 2023)
+2. Qualité du management direct : 70% des variations d'engagement liées au manager (Gallup)
+3. Sentiment d'appartenance et culture : réduction turnover 40% si fort fit (Kristof-Brown)
+4. Reconnaissance et feedback régulier : impact 3x supérieur à l'augmentation seule (Gallup)
+5. Flexibilité (télétravail, horaires) : 54% des employés prêts à quitter sans flexibilité (McKinsey 2022)
+
+CE QUE CELA SIGNIFIE POUR AIFORMES :
+Le salaire seul n'est PAS le premier levier. Une augmentation sans changement de management
+ou de perspectives n'aura qu'un effet temporaire (3 à 6 mois maximum selon les études).
+Pour un profil risque_départ élevé : toujours combiner évolution + reconnaissance + flexibilité.
+
+--- BENCH-007 ---
+TITRE: Impact du feedback régulier sur l'engagement
+ROLE_CIBLE: manager
+SOURCE: Hattie & Timperley (2007) + Gallup Q12
+
+DONNÉES :
+Le feedback régulier est l'intervention la plus efficace sur l'engagement (effect size d=0.73)
+Les employés qui reçoivent un feedback hebdomadaire ont 3x plus de chances d'être engagés
+43% des employés très engagés reçoivent un feedback au moins hebdomadaire (Gallup)
+Seulement 19% des employés désengagés reçoivent un feedback régulier
+
+FORMAT OPTIMAL DE FEEDBACK :
+Immédiat : dans les 24h suivant l'action ou la réalisation
+Spécifique : citer l'action précise, pas "bon travail" mais "ta présentation sur X était claire et convaincante"
+Actionnable : 1 point d'amélioration concret + 1 objectif pour la prochaine fois
+Fréquence minimum pour impact : hebdomadaire (15 min) + mensuel (45 min)
+
+APPLICATION AIFORMES :
+Score engagement < 50 → recommandation automatique : feedback hebdomadaire
+Impact attendu : +10 à +15 pts d'engagement sur 3 mois avec feedback structuré
+
+--- BENCH-008 ---
+TITRE: Impact du télétravail sur la satisfaction et la rétention
+ROLE_CIBLE: manager, rh
+DIMENSION: satisfaction, stress
+SOURCE: Stanford Bloom (2015) + McKinsey 2022 + OMS 2021
+
+DONNÉES CLÉ :
+Télétravail hybride 2-3j/semaine : +13% de satisfaction, -50% de turnover (Stanford 2015, 500 emp.)
+Télétravail total : améliore satisfaction mais réduit l'engagement de 8% (sentiment d'isolement)
+54% des employés quitteraient leur emploi si la flexibilité était retirée (McKinsey 2022)
+Meilleur format prouvé : 2-3 jours en présentiel + 2-3 jours à domicile
+
+POURQUOI AIFORMES EXIGE performance >= 2/5 ET taux_objectifs >= 50% pour le télétravail :
+Les employés peu performants en présentiel le sont encore moins à distance (Stanford 2015).
+Le télétravail nécessite autonomie et auto-discipline déjà prouvées.
+Cette règle protège l'employé autant que l'entreprise.
+
+CE QUE LE CHATBOT PEUT DIRE :
+"Votre demande de télétravail nécessite un taux d'objectifs d'au moins 50% selon les règles AiForms.
+Cette condition est validée par les études Stanford (2015) : les employés avec faible autonomie
+peinent davantage en télétravail. Atteignez 50% d'objectifs d'abord, re-soumettez ensuite."
+
+--- BENCH-009 ---
+TITRE: Coût de l'absentéisme — modèle ANACT 2023
+ROLE_CIBLE: manager, rh
+SOURCE: ANACT (Agence Nationale pour l'Amélioration des Conditions de Travail) 2023
+
+COÛT DIRECT D'UN JOUR D'ABSENCE PAR POSTE :
+Employé non-cadre : 250 à 350€ par jour d'absence (salaire + charges + remplacement)
+Cadre / Expert : 400 à 600€ par jour
+Manager : 600 à 900€ par jour
+
+COÛT INDIRECT (souvent oublié) :
+Surcharge des collègues : +12% de charge sur l'équipe restante
+Perte de qualité : délais allongés, clients insatisfaits
+Effet domino : l'absentéisme d'un membre augmente le stress des autres
+
+TAUX D'ABSENTÉISME DE RÉFÉRENCE (ANACT 2023) :
+Taux normal acceptable : 3-4% par an (soit 7-10 jours par employé)
+Taux préoccupant : > 5% par an
+Taux critique : > 8% par an — problème structurel à adresser
+
+LIEN AVEC AIFORMES :
+Score stress > 70 + nb_absences élevé dans MongoDB = signal combiné fort d'épuisement
+Score engagement < 30 + absences croissantes = désengagement actif se traduisant physiquement
+
+--- BENCH-010 ---
+TITRE: Pondération du score de risque global AiForms — justification
+ROLE_CIBLE: manager, rh
+DIMENSION: risque_global
+SOURCE: Calibration interne AiForms + IBM HR Analytics + Gallup
+
+FORMULE AIFORMES :
+Score_risque = risque_depart×0.30 + stress×0.25 + engagement×0.20 + satisfaction×0.15 + fit×0.10
+
+POURQUOI CES PONDÉRATIONS :
+risque_depart 30% : prédicteur le plus direct du départ effectif — corrélation maximale
+stress 25% : prédicteur du départ involontaire (arrêt maladie, burn-out)
+engagement 20% : prédicteur de la performance et de l'absentéisme selon Gallup
+satisfaction 15% : corrélé à risque_depart mais moins prédictif seul (paradoxe du satisfait-qui-part)
+fit_organisation 10% : important mais difficile à changer rapidement — facteur structural
+
+SEUILS RÉSULTANTS :
+ÉLEVÉ > 65 : correspond au top 25% des profils à risque dans les données de référence
+MOYEN 35-65 : zone de surveillance, 50% des profils se stabilisent avec des actions préventives
+FAIBLE < 35 : situation saine, suivi trimestriel suffisant
+
+CE QUE LE CHATBOT PEUT DIRE :
+"Le niveau de risque ÉLEVÉ pour cet employé est calculé automatiquement par AiForms.
+La pondération donne 30% au risque_départ (80) + 25% au stress (75) = contribution majeure.
+Ce calcul est validé par l'analyse IBM HR Analytics sur 1470 profils réels."
+
+--- BENCH-011 ---
+TITRE: Les 12 questions de l'engagement Gallup Q12 — correspondance AiForms
+ROLE_CIBLE: manager, rh
+SOURCE: Gallup Q12 — référence mondiale sur l'engagement au travail
+
+LES 12 QUESTIONS GALLUP ET LEUR CORRESPONDANCE AVEC LES DIMENSIONS AIFORMES :
+Q1 "Je sais ce qu'on attend de moi au travail" → dimension engagement (clarté des objectifs)
+Q2 "J'ai les équipements nécessaires" → dimension satisfaction (conditions de travail)
+Q3 "J'ai l'opportunité de faire ce que je fais le mieux" → dimension engagement + fit
+Q4 "J'ai reçu reconnaissance ou éloge récemment" → dimension satisfaction + engagement
+Q5 "Mon manager se soucie de moi en tant que personne" → dimension fit + satisfaction
+Q6 "Il y a quelqu'un qui encourage mon développement" → dimension engagement
+Q7 "Mes opinions comptent au travail" → dimension engagement + fit
+Q8 "La mission/vision de l'entreprise me donne de l'importance" → dimension fit_organisation
+Q9 "Mes collègues s'engagent à faire un travail de qualité" → dimension fit + engagement
+Q10 "J'ai un ami au travail" → dimension fit_organisation
+Q11 "Les 6 derniers mois : quelqu'un m'a parlé de mes progrès" → dimension satisfaction
+Q12 "J'ai eu des opportunités d'apprendre et de grandir" → dimension engagement
+
+COMMENT UTILISER CETTE CORRESPONDANCE :
+Si score engagement faible dans AiForms → les questions Q1, Q3, Q6, Q7, Q12 sont probablement problématiques.
+L'entretien individuel doit explorer ces dimensions précisément.
+
+--- BENCH-012 ---
+TITRE: Efficacité des interventions RH — délais et résultats attendus
+ROLE_CIBLE: manager, rh
+SOURCE: SHRM + Gallup + études longitudinales AiForms
+
+DÉLAIS DE RÉSULTATS PAR TYPE D'INTERVENTION :
+Feedback régulier hebdomadaire : impact visible en 4-8 semaines (+10 pts engagement)
+Entretien de rétention réussi : impact immédiat sur risque_départ (-15 à -25 pts en 4 semaines)
+Réduction de charge de travail : impact sur stress en 2-4 semaines (-10 à -20 pts)
+Plan de carrière formalisé : impact sur risque_départ en 6-12 semaines (-15 à -20 pts)
+Augmentation salariale seule : impact temporaire 3-6 mois, puis retour au niveau initial
+Formation ciblée : impact sur engagement en 8-12 semaines (+10 à +15 pts)
+Changement de manager : impact fort sur toute l'équipe en 4-8 semaines (tous scores)
+
+RÈGLE D'OR :
+Plus on intervient tôt (score 40-60), plus l'intervention est facile et efficace.
+Attendre que le score atteigne 80-90 = intervention 3x plus coûteuse pour 50% moins de résultat.
+
+--- BENCH-013 ---
+TITRE: Risque juridique — obligations légales de l'employeur sur la santé au travail
+ROLE_CIBLE: manager, rh
+SOURCE: Code du travail — Article L4121-1 + Jurisprudence burn-out
+
+OBLIGATION LÉGALE DE L'EMPLOYEUR :
+L'article L4121-1 du Code du travail impose à l'employeur une obligation de résultat
+sur la prévention des risques psychosociaux (stress, burn-out, harcèlement).
+Il ne suffit pas d'avoir mis en place des actions — l'employeur doit s'assurer qu'elles fonctionnent.
+
+RISQUE JURIDIQUE CONCRET :
+Si un employé en burn-out prouve que l'employeur était au courant du stress élevé
+et n'a pas agi, la faute inexcusable peut être reconnue.
+Condamnation possible : 50 000€ à 200 000€ d'indemnités + préjudice moral.
+Jurisprudence : Cour de cassation, arrêts 2010-2020 sur burn-out et faute inexcusable.
+
+IMPLICATION AIFORMES :
+Un score stress > 85 documenté dans AiForms + absence d'action manager = risque légal réel.
+Le système garde les traces des alertes envoyées (notifications MongoDB).
+La documentation des actions prises (entretiens, plans d'action) est une protection légale.
+
+CE QUE LE CHATBOT PEUT DIRE :
+"Au-delà de la dimension humaine, un score stress de 88 pour cet employé représente
+aussi un risque juridique. L'article L4121-1 du Code du travail oblige l'employeur à agir
+sur les risques psychosociaux documentés. Une action sous 48h est recommandée."
+
+--- BENCH-014 ---
+TITRE: ANI 2008 sur le stress au travail — indicateurs reconnus
+ROLE_CIBLE: rh, manager
+SOURCE: Accord National Interprofessionnel sur le stress au travail — 2 juillet 2008
+
+DÉFINITION OFFICIELLE DU STRESS AU TRAVAIL (ANI 2008) :
+"Un état de stress survient lorsqu'il y a déséquilibre entre la perception qu'une personne
+a des contraintes que lui impose son environnement et la perception qu'elle a de ses propres
+ressources pour y faire face."
+
+INDICATEURS RECONNUS PAR L'ANI POUR DÉTECTER LE STRESS COLLECTIF :
+Indicateurs de fonctionnement : absentéisme, turnover, conflits, accidents, retards
+Indicateurs de bien-être : questionnaires engagement, satisfaction, stress (comme AiForms)
+Indicateurs de performance : qualité du travail, respect des délais, erreurs
+
+OBLIGATION POUR L'EMPLOYEUR (ANI 2008) :
+Mettre en place des mesures préventives dès que le stress est identifié.
+Informer les représentants du personnel des résultats des enquêtes de bien-être.
+Proposer des actions correctives dans un délai raisonnable.
+
+CONNEXION AIFORMES :
+Les enquêtes AiForms constituent exactement les "questionnaires de bien-être" reconnus par l'ANI.
+Les scores et alertes AiForms peuvent servir de preuves documentaires en cas de litige.

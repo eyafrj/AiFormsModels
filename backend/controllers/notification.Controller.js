@@ -1,5 +1,5 @@
 // controllers/notification.Controller.js
-const Notification = require('../models/notification.model');
+const Notification = require('../models/notification.Model');
 
 // ─── Créer une notification (usage interne) ──────────────────────────────────
 const createNotification = async ({ type, title, message, triggeredBy, metadata }) => {

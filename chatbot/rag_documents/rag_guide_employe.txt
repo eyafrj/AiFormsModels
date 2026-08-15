@@ -1,0 +1,330 @@
+DOCUMENT RAG — GUIDE EMPLOYÉ — COMPRENDRE ET AGIR
+===================================================
+Source : règles exactes de flask_api.py + droits légaux + guide pratique AiForms
+
+--- GUIDE-001 ---
+TITRE: Pourquoi ma demande a été refusée — congé annuel
+ROLE_CIBLE: employe
+TYPE_DEMANDE: conge_annuel
+INTENTIONS: refus, pourquoi, comprendreE
+
+LES 4 RAISONS POSSIBLES DE REFUS — CONGÉ ANNUEL DANS AIFORMES :
+
+Raison 1 — Ancienneté insuffisante
+Vous avez moins de 3 mois d'ancienneté dans l'entreprise.
+Règle AiForms : ancienneté minimum 3 mois pour toute demande de congé.
+Que faire : attendez d'atteindre 3 mois complets à partir de votre date d'embauche.
+Score IA dans ce cas : plafonné à 25%, refus automatique.
+
+Raison 2 — Solde de congés épuisé
+Votre solde de jours de congés disponibles est de 0 jour.
+Règle AiForms : impossible d'accorder un congé sans solde disponible.
+Score IA dans ce cas : 0%, refus absolu.
+Que faire : attendez l'acquisition de nouveaux jours (1,25 jour par mois travaillé)
+ou demandez un congé sans solde auprès du service RH directement.
+
+Raison 3 — Faute disciplinaire active
+Une faute disciplinaire est enregistrée sur votre dossier.
+Règle AiForms : la faute disciplinaire plafonne le score à 30% maximum.
+Que faire : contactez votre RH pour comprendre la situation et les délais.
+
+Raison 4 — Absences excessives récentes
+Plus de 5 absences injustifiées dans les 6 derniers mois avec ancienneté < 6 mois.
+Que faire : discutez avec votre manager pour régulariser votre situation.
+
+COMMENT VÉRIFIER VOTRE SITUATION DANS AIFORMES :
+Section "Mon Profil" dans le dashboard → ancienneté, solde congés, fautes, absences.
+
+--- GUIDE-002 ---
+TITRE: Pourquoi ma demande a été refusée — télétravail
+ROLE_CIBLE: employe
+TYPE_DEMANDE: teletravail
+
+LES RAISONS DE REFUS — TÉLÉTRAVAIL :
+
+Raison 1 — Performance insuffisante
+Votre note de performance est inférieure à 2 sur 5.
+Règle AiForms : performance minimum 2/5 requise pour le télétravail.
+Score IA : plafonné à 35% si performance < 2.
+Pourquoi cette règle : le télétravail exige une autonomie déjà prouvée en présentiel.
+Que faire : demandez un entretien d'évaluation à votre manager pour améliorer votre note.
+Délai réaliste : une évaluation formelle peut avoir lieu lors du prochain cycle (3-6 mois).
+
+Raison 2 — Taux d'objectifs insuffisant
+Votre taux d'atteinte des objectifs est inférieur à 50%.
+Règle AiForms : minimum 50% de taux d'objectifs requis.
+Score IA : refus automatique si taux < 50%.
+Que faire : discutez avec votre manager pour revoir vos objectifs et construire un plan d'amélioration.
+Délai réaliste : 1 à 3 mois pour améliorer significativement le taux d'objectifs.
+
+Raison 3 — Faute disciplinaire active
+Voir GUIDE-001 Raison 3.
+
+DROITS LÉGAUX SUR LE TÉLÉTRAVAIL :
+Le télétravail n'est pas un droit absolu en France. L'employeur peut le refuser
+pour nécessité de service ou si les conditions d'éligibilité ne sont pas remplies.
+Il nécessite un accord écrit entre l'employeur et l'employé.
+
+CE QUE VOUS POUVEZ FAIRE :
+Demandez à votre manager un plan d'action clair pour atteindre les conditions d'éligibilité.
+Un manager doit être capable de vous dire précisément ce qui manque et comment y remédier.
+
+--- GUIDE-003 ---
+TITRE: Pourquoi ma demande a été refusée — formation
+ROLE_CIBLE: employe
+TYPE_DEMANDE: formation
+
+RAISONS DE REFUS — FORMATION :
+
+Raison 1 — Performance insuffisante (inférieure à 2/5)
+Règle AiForms : performance minimum 2/5 pour accéder à une formation.
+Score IA : plafonné à 30% si performance < 2.
+Logique : la formation est un investissement de l'entreprise qui nécessite un profil stable.
+Que faire : demandez un plan d'amélioration de la performance avec des objectifs clairs.
+Délai pour re-soumettre : après la prochaine évaluation formelle (généralement trimestrielle).
+
+Raison 2 — Ancienneté insuffisante (moins de 3 mois)
+Que faire : attendez 3 mois complets depuis votre date d'embauche.
+
+VOTRE DROIT À LA FORMATION :
+Tout salarié a droit à la formation professionnelle continue, indépendamment du refus IA.
+Si votre demande est refusée par le système, vous pouvez toujours la soumettre
+directement au service RH qui étudiera votre dossier manuellement.
+Délai de traitement RH : 30 jours maximum légalement.
+
+--- GUIDE-004 ---
+TITRE: Pourquoi ma demande a été refusée — réclamation salariale
+ROLE_CIBLE: employe
+TYPE_DEMANDE: reclamation_salaire
+
+RAISONS DE REFUS — RÉCLAMATION SALARIALE :
+
+Raison principale — Ancienneté insuffisante (moins de 6 mois)
+Règle AiForms : minimum 6 mois d'ancienneté pour une réclamation salariale.
+Score IA : plafonné à 30% si ancienneté < 6 mois.
+Logique : une ancienneté suffisante est nécessaire pour évaluer la juste rémunération
+par rapport aux responsabilités réellement exercées.
+
+Que faire si refusé :
+Option 1 — Attendez d'atteindre 6 mois d'ancienneté puis re-soumettez.
+Option 2 — Contactez directement le service RH par écrit avec votre justification.
+Option 3 — Si vous pensez être en dessous du salaire minimum légal, consultez l'inspection du travail.
+
+VOTRE DROIT LÉGAL :
+Le salaire ne peut pas être inférieur au SMIG en vigueur dans votre pays.
+Une réclamation formelle peut être déposée par écrit auprès du service RH à tout moment
+(même si le système IA la refuse).
+Délai de traitement légal : 30 jours maximum pour une réponse.
+
+--- GUIDE-005 ---
+TITRE: Comment améliorer mes chances d'approbation future
+ROLE_CIBLE: employe
+CONTEXTE: améliorer son profil pour les prochaines demandes
+
+CHECKLIST POUR MAXIMISER VOS CHANCES — PAR TYPE DE DEMANDE :
+
+Pour CONGÉ ANNUEL :
+- Vérifiez votre solde congés dans le dashboard "Mon Profil"
+- Assurez-vous d'avoir > 3 mois d'ancienneté
+- Assurez-vous de n'avoir aucune faute disciplinaire active
+- Présentez la demande avec un préavis suffisant (au moins 2 semaines à l'avance)
+
+Pour TÉLÉTRAVAIL :
+- Obtenez une évaluation de performance >= 3/5 (favorable)
+- Atteignez au moins 50% de votre taux d'objectifs
+- Attendez 6 mois d'ancienneté minimum (recommandé)
+- Préparez un argumentaire sur votre autonomie et votre discipline
+
+Pour FORMATION :
+- Obtenez une évaluation de performance >= 3/5
+- Attendez 3 mois d'ancienneté minimum
+- Précisez le lien entre la formation demandée et vos responsabilités actuelles
+- Montrez comment la formation bénéficie aussi à l'entreprise
+
+Pour RÉCLAMATION SALARIALE :
+- Attendez 6 mois d'ancienneté minimum
+- Documentez votre argumentaire : responsabilités réelles, marché salarial, accomplissements
+- Choisissez le bon moment : après une période de bonne performance
+
+--- GUIDE-006 ---
+TITRE: Comment lire et comprendre mon score IA
+ROLE_CIBLE: employe
+CONTEXTE: comprendre la décision IA sur sa propre demande
+
+CE QUE SIGNIFIE VOTRE SCORE DE 0 À 100 :
+Le score IA représente la probabilité que votre demande soit accordée selon votre profil.
+Il est calculé par un modèle d'intelligence artificielle (Random Forest) entraîné sur
+des données RH historiques réelles. Sa précision est de 98%.
+
+INTERPRÉTATION DU SCORE :
+Score > 70 : forte recommandation d'accord — votre profil est favorable
+Score 40-70 : zone grise — décision managériale recommandée, votre profil est acceptable
+Score < 40 : recommandation de refus — des conditions d'éligibilité ne sont pas remplies
+Score = 0 : refus absolu (solde congés = 0 ou ancienneté = 0 jour)
+
+CE QUE LE SCORE NE PREND PAS EN COMPTE :
+- Les circonstances personnelles exceptionnelles
+- Les accords informels avec votre manager
+- Les priorités de service à un moment donné
+Un score négatif n'est pas une décision finale — votre manager peut toujours l'accepter manuellement.
+
+CE QUE VOUS POUVEZ FAIRE SI LE SCORE EST BAS :
+Consultez le détail des recommandations affichées sous le score dans votre dashboard.
+Elles expliquent précisément les points à améliorer.
+Discutez avec votre manager si vous pensez que la situation est exceptionnelle.
+
+--- GUIDE-007 ---
+TITRE: Comment utiliser le chatbot pour vérifier mon éligibilité
+ROLE_CIBLE: employe
+CONTEXTE: utilisation du chatbot avant de soumettre une demande
+
+AVANT DE SOUMETTRE UNE DEMANDE, POSEZ CES QUESTIONS AU CHATBOT :
+
+Pour vérifier votre éligibilité :
+"Puis-je avoir un congé annuel ?" → le chatbot lit votre profil réel et vous répond précisément
+"Suis-je éligible au télétravail ?" → le chatbot vérifie performance et taux objectifs
+"Ai-je droit à une formation ?" → le chatbot vérifie ancienneté et performance
+"Puis-je faire une réclamation salariale ?" → le chatbot vérifie l'ancienneté
+
+CE QUE LE CHATBOT VA VOUS MONTRER :
+Votre profil complet (ancienneté, contrat, performance, absences, solde congés, fautes)
+La décision probable (accordée ou refusée) avec les raisons précises
+Les points à corriger si refus probable
+Les délais réalistes pour être éligible
+
+AVANTAGE :
+Vous connaissez le résultat AVANT de soumettre la demande formelle.
+Vous évitez les refus inutiles qui restent dans votre historique.
+
+--- GUIDE-008 ---
+TITRE: Comprendre les enquêtes RH et leur utilité pour moi
+ROLE_CIBLE: employe
+CONTEXTE: pourquoi répondre aux enquêtes, que se passe-t-il avec mes réponses
+
+POURQUOI RÉPONDRE AUX ENQUÊTES RH ?
+Les enquêtes RH d'AiForms mesurent votre bien-être au travail sur 5 dimensions :
+engagement, satisfaction, stress, fit_organisation, risque_départ.
+
+CE QUI ARRIVE À VOS RÉPONSES :
+1. Le système calcule automatiquement vos scores sur chaque dimension mesurée
+2. Votre manager voit VOS scores individuels (anonymisés si l'enquête le prévoit)
+3. Un niveau de risque est calculé : faible, moyen ou élevé
+4. Des recommandations RH sont générées automatiquement pour votre manager
+5. Des alertes sont envoyées si une situation critique est détectée
+
+CE QUI N'ARRIVE PAS :
+Vos réponses textuelles libres ne sont pas lues mot par mot par votre manager.
+Elles sont analysées automatiquement par l'IA pour produire un score numérique.
+Le système garantit que vos données personnelles restent protégées (RGPD).
+
+POUR TIRER LE MEILLEUR PARTI DES ENQUÊTES :
+Répondez sincèrement — les faux positifs (tout mettre à 5) n'aident pas votre manager à vous aider.
+Une réponse de 1/5 sur le stress ne signifie pas que vous serez sanctionné — au contraire,
+elle déclenche des actions de soutien de la part de votre manager.
+C'est un outil pour vous, pas contre vous.
+
+--- GUIDE-009 ---
+TITRE: Comprendre mon score de stress et ses implications
+ROLE_CIBLE: employe
+DIMENSION: stress
+
+CE QUE SIGNIFIE VOTRE SCORE DE STRESS (0-100) :
+Score 0-25 : serein, aucune pression excessive — profil positif
+Score 25-50 : stress modéré, normal, gérable — quelques points de vigilance
+Score 50-70 : stress élevé — votre manager peut vous proposer un soutien
+Score 70-85 : stress critique — une alerte est envoyée à votre manager pour vous aider
+Score > 85 : burn-out imminent — intervention urgente déclenchée automatiquement
+
+IMPORTANT À SAVOIR :
+Un score de stress élevé NE signifie PAS que vous avez mal travaillé.
+Il signifie que l'entreprise doit vous apporter un soutien et réduire votre charge.
+C'est le rôle du manager et du RH d'agir — pas le vôtre de "tenir bon".
+
+SI VOUS RECEVEZ UNE PROPOSITION D'ENTRETIEN SUITE À VOTRE ENQUÊTE :
+C'est une conséquence positive de votre réponse sincère.
+Cet entretien est confidentiel et bienveillant.
+Vous pouvez y exprimer librement ce qui génère votre stress sans crainte de représailles.
+
+--- GUIDE-010 ---
+TITRE: Vos droits en cas de problème au travail
+ROLE_CIBLE: employe
+CONTEXTE: recours disponibles
+
+VOS DROITS FONDAMENTAUX EN TANT QUE SALARIÉ :
+
+1. Droit à la santé et sécurité au travail
+L'employeur a l'obligation légale (Article L4121-1) de protéger votre santé mentale.
+Si vous êtes en détresse, vous pouvez demander à voir le médecin du travail sans l'accord de votre manager.
+
+2. Droit à la démission sans justification
+La démission est un droit absolu. Vous n'avez pas à vous justifier.
+AiForms accorde automatiquement les demandes de démission (score minimum 70%).
+Préavis légal : 1 mois pour les non-cadres, 3 mois pour les cadres.
+
+3. Droit à la réclamation
+Toute décision qui vous semble injuste peut être contestée par écrit auprès du service RH.
+Délai de réponse légal : 30 jours.
+En cas de non-réponse : saisine possible de l'inspection du travail.
+
+4. Droit à la formation
+Même si votre demande IA est refusée, vous pouvez soumettre une demande manuelle au RH.
+L'employeur doit établir un plan de formation annuel accessible à tous.
+
+5. Protection contre les représailles
+Si vous signalez un problème (stress, harcèlement, réclamation), l'employeur ne peut pas
+prendre de mesures négatives à votre encontre (licenciement, rétrogradation).
+
+OÙ ALLER EN CAS DE PROBLÈME GRAVE :
+Section Réclamations de votre dashboard AiForms → pour les problèmes formels
+Médecin du travail → pour les problèmes de santé liés au travail (sans accord manager)
+Inspection du travail → pour les violations du droit du travail
+
+--- GUIDE-011 ---
+TITRE: Questions fréquentes — employé
+ROLE_CIBLE: employe
+TYPE: FAQ
+
+Q1 : "Quand puis-je poser un congé si je viens d'arriver ?"
+R : Après 3 mois d'ancienneté pour une demande via AiForms. Légalement, les droits à congé
+s'acquièrent dès le premier jour (1,25 jour par mois). Avec 0 solde disponible, aucun congé ne peut être pris.
+
+Q2 : "Mon manager peut-il refuser ma demande même si le score IA est positif ?"
+R : Oui. Le score IA est une recommandation, pas une décision finale. Le manager peut toujours
+refuser pour nécessité de service. Mais il doit justifier son refus par écrit.
+
+Q3 : "Ma demande de télétravail est refusée. Comment améliorer ma situation ?"
+R : Demandez un entretien avec votre manager pour connaître précisément votre note de
+performance et votre taux d'objectifs. Construisez un plan d'amélioration sur 3 mois.
+Une fois performance >= 2/5 ET taux >= 50%, re-soumettez votre demande.
+
+Q4 : "Le système connaît-il mes conversations avec le chatbot ?"
+R : Non. Les conversations avec le chatbot sont locales à votre session.
+Elles ne sont pas enregistrées dans votre dossier RH et ne peuvent pas être utilisées contre vous.
+
+Q5 : "Que faire si je pense que mon score de stress est sous-évalué ?"
+R : Le score est calculé automatiquement depuis vos réponses à l'enquête.
+Si vous estimez qu'il ne reflète pas votre réalité, répondez à la prochaine enquête
+de façon plus précise, ou contactez directement votre RH pour un entretien.
+
+Q6 : "Puis-je voir le score de mes collègues ?"
+R : Non. Vous n'avez accès qu'à vos propres données. Les données des autres employés
+sont strictement confidentielles et réservées au manager et au RH.
+
+Q7 : "Ma démission va-t-elle être accordée automatiquement ?"
+R : Oui, en l'absence de faute disciplinaire active. AiForms traite la démission comme
+un droit absolu avec score minimum 70%. Le système notifie automatiquement votre manager
+et déclenche le processus de départ.
+
+Q8 : "Comment savoir combien de jours de congé il me reste ?"
+R : Section "Mon Profil" dans votre dashboard, rubrique "Solde congés".
+Vous pouvez aussi demander directement au chatbot : "Combien de jours de congé me reste-t-il ?"
+
+Q9 : "Peut-on me licencier à cause d'un score RH mauvais ?"
+R : Non. Les scores RH sont des outils de soutien, pas de sanction.
+Légalement, le licenciement nécessite une procédure encadrée indépendante des scores.
+Un score élevé de stress ou de risque_départ déclenche des actions d'aide, pas des sanctions.
+
+Q10 : "Mon engagement est mesuré à 30/100 sur l'enquête. Est-ce grave ?"
+R : C'est un signal que votre manager va prendre en compte pour vous proposer du soutien.
+Un score de 30/100 signifie que vous avez des difficultés à trouver du sens ou de la motivation.
+C'est une invitation à un dialogue constructif, pas un jugement négatif sur vous.

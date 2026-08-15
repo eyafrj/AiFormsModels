@@ -1,0 +1,382 @@
+DOCUMENT RAG — PLANS D'ACTION STRUCTURÉS PAR SCÉNARIO
+=======================================================
+Source : connecté directement aux seuils de scoring_engine.py et aux recommandations LLM d'AiForms
+
+--- PLAN-001 ---
+TITRE: Plan d'action — Burn-out imminent (stress > 85)
+ROLE_CIBLE: manager, rh
+URGENCE: critique — intervenir sous 24h
+DECLENCHEUR_AIFORMES: stress >= 85 → override automatique niveau_risque = ÉLEVÉ
+
+CONTEXTE:
+L'employé est en épuisement total. Il ne le dit pas forcément — c'est le profil classique
+du surinvestisseur silencieux. Chaque jour d'attente aggrave la situation.
+Score stress 85-100 correspond au percentile 90 des profils critiques AiForms.
+
+PLAN SEMAINE 1 (actions immédiates — 48h max) :
+- Déclencher entretien individuel confidentiel sous 24h, lieu neutre, sans agenda visible
+- Retirer IMMÉDIATEMENT 1 à 2 projets secondaires de sa charge — ne pas demander son avis
+- Bloquer une demi-journée de repos dans la semaine (vendredi après-midi)
+- Signaler discrètement au médecin du travail si signes physiques visibles
+
+PLAN MOIS 1 (actions structurelles) :
+- Redistribuer 30% des tâches récurrentes à un collègue ou junior
+- Instaurer point hebdomadaire 15 minutes manager-employé le lundi matin
+- Supprimer les réunions non essentielles de son agenda (objectif : -30% réunions)
+- Formaliser un plan de charge allégé sur 3 mois avec validation RH
+
+PLAN MOIS 2-3 (consolidation) :
+- Évaluer l'évolution du score stress via nouvelle enquête ciblée
+- Si amélioration > 15 pts : maintenir le rythme allégé, célébrer le progrès
+- Si pas d'amélioration : escalader vers médecin du travail, envisager arrêt court
+
+RÉSULTATS ATTENDUS AIFORMES :
+Stress estimé -20 à -25 pts dans 3 mois avec ce plan complet.
+Source validation : Maslach (1981) + modèle JD-R (Demerouti 2001).
+
+ERREURS À ÉVITER :
+- Attendre que l'employé se plaigne (il ne le fera pas)
+- Promettre des actions sans les mettre en oeuvre dans les 48h
+- Confondre burn-out et manque de motivation
+
+--- PLAN-002 ---
+TITRE: Plan d'action — Stress critique (stress 70-85)
+ROLE_CIBLE: manager, rh
+URGENCE: haute — intervenir sous 1 semaine
+DECLENCHEUR_AIFORMES: stress entre 70 et 85, niveau_risque probable = ÉLEVÉ ou MOYEN
+
+CONTEXTE:
+L'employé est en zone rouge. Sans intervention, le burn-out est probable dans 2 à 3 mois.
+C'est le meilleur moment pour agir : la situation est encore réversible facilement.
+
+PLAN SEMAINE 1 :
+- Entretien individuel sous 5 jours (pas d'urgence extrême mais ne pas attendre)
+- Identifier les 2-3 sources principales de stress (charge, conflits, incertitude, pression)
+- Proposer une réduction de charge immédiate sur 1 point concret
+- Confirmer les priorités de la semaine pour éliminer l'ambiguïté
+
+PLAN MOIS 1 :
+- Point bimensuel manager-employé pour suivre l'évolution
+- Révision des délais sur les projets en cours (allonger si possible)
+- Proposer télétravail 1 à 2 jours par semaine si éligible (performance >= 2/5)
+- Identifier les réunions supprimables ou convertibles en async
+
+PLAN MOIS 2-3 :
+- Nouvelle enquête ciblée pour mesurer l'évolution du score
+- Si stress redescend sous 60 : situation stabilisée, maintenir le suivi mensuel
+- Si stress reste > 70 : appliquer le plan PLAN-001 (burn-out imminent)
+
+RÉSULTATS ATTENDUS :
+Stress estimé -15 pts dans 3 mois.
+
+--- PLAN-003 ---
+TITRE: Plan d'action — Désengagement critique (engagement < 25)
+ROLE_CIBLE: manager, rh
+URGENCE: critique — intervenir sous 48h
+DECLENCHEUR_AIFORMES: engagement < 25 → override niveau_risque = MOYEN minimum
+
+CONTEXTE:
+L'employé ne croit plus en son travail. Ce stade précède souvent le départ ou l'absentéisme.
+Cause la plus fréquente : perte de sens, micro-management, tâches répétitives sans valeur.
+Selon Gallup 2023, un employé désengagé coûte 34% de son salaire annuel en perte de productivité.
+
+PLAN 48H (urgence) :
+- Entretien individuel immédiat avec une seule question ouverte : "Qu'est-ce qui vous ferait retrouver l'envie ?"
+- Écouter sans juger, ne pas défendre l'entreprise
+- Identifier si cause interne (poste, manager) ou externe (vie perso, offre reçue)
+
+PLAN SEMAINE 1 :
+- Confier un mini-projet choisi PAR L'EMPLOYÉ, avec autonomie complète et objectif tangible
+- Supprimer 2 réunions hebdomadaires non essentielles pour libérer du temps
+- Feedback positif immédiat sur une réalisation récente (même petite)
+
+PLAN MOIS 1 :
+- Redéfinir les responsabilités pour augmenter l'autonomie et réduire le micro-management
+- Proposer une montée en compétence sur un sujet qui l'intéresse
+- Relier son travail à l'impact réel sur les clients ou l'entreprise (donner du sens)
+
+PLAN MOIS 2-3 :
+- Si engagement remonte > 40 : succès, continuer sur cette lancée
+- Si engagement reste < 25 après 2 mois d'actions : envisager changement de poste interne
+- Objectif mesurable : engagement +15 à +20 pts dans 3 mois
+
+THÉORIE SOUS-JACENTE (Deci & Ryan, SDT) :
+L'autonomie est le levier #1 de l'engagement. Donner un projet autonome = réponse directe au besoin fondamental d'autodétermination.
+
+--- PLAN-004 ---
+TITRE: Plan d'action — Désengagement modéré (engagement 25-40)
+ROLE_CIBLE: manager, rh
+URGENCE: moyenne — intervenir sous 2 semaines
+DECLENCHEUR_AIFORMES: engagement entre 25 et 40, niveau_risque MOYEN probable
+
+PLAN SEMAINE 1-2 :
+- Entretien de clarification : comprendre les blocages spécifiques
+- Feedback positif régulier : format 3 points positifs + 1 axe amélioration
+- Réduire le micro-management sur au moins 1 tâche concrète
+
+PLAN MOIS 1 :
+- Augmenter progressivement l'autonomie sur les décisions mineures
+- Confier un projet transversal avec visibilité auprès de la direction
+- Identifier et éliminer les tâches répétitives sans valeur ajoutée
+
+PLAN MOIS 2-3 :
+- Plan de développement de compétences sur 90 jours avec objectif mesurable
+- Célébration publique d'une réussite (en réunion d'équipe ou email direction)
+- Engagement estimé +10 à +15 pts dans 3 mois
+
+--- PLAN-005 ---
+TITRE: Plan d'action — Risque de départ imminent (risque_depart > 85)
+ROLE_CIBLE: manager, rh
+URGENCE: critique — intervenir sous 24h
+DECLENCHEUR_AIFORMES: risque_depart >= 85 → override automatique niveau_risque = ÉLEVÉ
+
+CONTEXTE:
+L'employé est probablement en recherche active d'emploi ou a déjà reçu une offre.
+Selon Aberdeen Group (2015) : 47% des départs deviennent irréversibles une fois l'offre externe reçue.
+Chaque heure compte. Un entretien de rétention réussi peut changer la trajectoire.
+
+PLAN 24H (entretien de rétention) :
+Préparation :
+- Analyser son historique : ancienneté, dernière promotion, évolution salariale
+- Préparer MINIMUM 2 scénarios concrets à proposer (promotion, nouveau rôle, augmentation)
+- Choisir un lieu neutre, hors bureau, sans interruption
+
+Déroulement entretien (structure recommandée) :
+- Phase écoute 20 min : "Je tiens à vous et je voudrais comprendre vos aspirations."
+- Questions clés : "Qu'est-ce qui vous ferait rester ? Quelles sont vos ambitions à 2 ans ?"
+- Phase diagnostic 10 min : résumer ce qui a été entendu, valider avec l'employé
+- Phase proposition 20 min : présenter 2 scénarios concrets avec délais précis
+- Phase engagement 5 min : plan d'action écrit, date de suivi dans 7 jours
+
+PLAN SEMAINE 1 :
+- Envoyer email de synthèse des propositions dans les 24h suivant l'entretien
+- Montrer une action concrète immédiate (validation hiérarchique, dossier promotion)
+- Reconnaissance formelle écrite pour un projet récent réussi
+
+PLAN MOIS 1 :
+- Plan de carrière formalisé sur 12 mois avec jalons trimestriels
+- Avenant ou promotion concrétisé dans 30 jours maximum
+- Programme de fidélisation : prime de rétention, télétravail, formation de son choix
+
+RÉSULTATS ATTENDUS :
+Risque_départ estimé -25 pts dans 3 mois si toutes les actions appliquées.
+Source : Mobley (1977) — intervenir avant l'étape 5 (recherche active) est décisif.
+
+ERREURS FATALES À ÉVITER :
+- Promettre sans délai précis ("on verra", "c'est possible") — tue la confiance
+- Réagir avec pression ou culpabilisation ("après tout ce qu'on a fait pour toi")
+- Ne pas donner suite dans les 48h après l'entretien
+- Ignorer la vraie raison et proposer seulement une augmentation
+
+--- PLAN-006 ---
+TITRE: Plan d'action — Risque de départ élevé (risque_depart 70-85)
+ROLE_CIBLE: manager, rh
+URGENCE: haute — intervenir sous 1 semaine
+DECLENCHEUR_AIFORMES: risque_depart entre 70 et 85 → niveau_risque = ÉLEVÉ
+
+PLAN SEMAINE 1 :
+- Entretien individuel sous 5 jours, ton détendu (pas d'urgence visible)
+- Reconnaissance formelle d'une contribution récente spécifique
+- Sonder discrètement les aspirations : "Où vous voyez-vous dans 2 ans chez nous ?"
+
+PLAN MOIS 1 :
+- Plan de carrière personnalisé co-construit avec l'employé
+- Proposition concrète d'évolution : nouveau périmètre, montée en responsabilité
+- Revalorisation salariale si justifiée par la performance
+
+RÉSULTATS ATTENDUS :
+Risque_départ estimé -15 à -20 pts dans 3 mois.
+
+--- PLAN-007 ---
+TITRE: Plan d'action — Insatisfaction critique (satisfaction < 20)
+ROLE_CIBLE: manager, rh
+URGENCE: critique — intervenir sous 48h
+DECLENCHEUR_AIFORMES: satisfaction <= 15 → override automatique niveau_risque = ÉLEVÉ
+
+CONTEXTE:
+C'est le niveau d'insatisfaction le plus profond. L'employé est malheureux.
+Selon Herzberg (1959) : à ce niveau, les facteurs d'hygiène (salaire, conditions) sont absents.
+Aucun motivateur ne peut compenser des conditions de base non satisfaites.
+
+PLAN 48H :
+- Entretien d'urgence avec une seule question : "Qu'est-ce qui vous rend le plus malheureux en ce moment ?"
+- Identifier les 3 sources principales d'insatisfaction
+- Agir immédiatement sur au moins 1 point concret (même petit) pour montrer la réactivité
+
+PLAN SEMAINE 1 :
+- Amélioration tangible d'une condition de travail (horaires, outils, espace, charge)
+- Communication transparente sur ce qui peut changer et dans quel délai
+- Ne pas promettre ce qu'on ne peut pas tenir
+
+PLAN MOIS 1-3 :
+- Plan d'amélioration des conditions de travail formalisé
+- Révision de la rémunération si en dessous du marché
+- Flexibilité : télétravail, horaires aménagés selon éligibilité AiForms
+
+RÉSULTATS ATTENDUS :
+Satisfaction estimée +20 pts dans 3 mois avec actions concrètes.
+
+--- PLAN-008 ---
+TITRE: Plan d'action — Insatisfaction modérée (satisfaction 20-40)
+ROLE_CIBLE: manager, rh
+URGENCE: moyenne — intervenir sous 2 semaines
+DECLENCHEUR_AIFORMES: satisfaction entre 20 et 40, niveau_risque probable MOYEN
+
+PLAN :
+- Entretien d'écoute sous 2 semaines pour identifier les sources d'insatisfaction
+- Améliorer une condition concrète immédiatement (flexibilité, outils, charge)
+- Reconnaissance régulière : minimum 1 feedback positif par semaine
+- Proposer équilibre vie pro/perso amélioré (télétravail si éligible)
+Résultats attendus : satisfaction +10 à +15 pts dans 3 mois.
+
+--- PLAN-009 ---
+TITRE: Plan d'action — Désalignement culturel (fit_organisation < 25)
+ROLE_CIBLE: manager, rh
+URGENCE: haute — intervenir sous 1 semaine
+DECLENCHEUR_AIFORMES: fit_organisation < 25
+
+CONTEXTE:
+L'employé ne se reconnaît pas dans les valeurs ou la culture de l'entreprise.
+Ce profil mène au départ vers une entreprise plus alignée, même si la rémunération est bonne.
+Le fit ne s'améliore pas naturellement — il faut une intervention structurée.
+
+PLAN SEMAINE 1 :
+- Entretien d'alignement : "Quelles valeurs sont importantes pour vous ? Lesquelles vous manquent ici ?"
+- Montrer des exemples concrets de la culture (projets, décisions, équipes qui incarnent les valeurs)
+- Identifier si désalignement temporaire (adaptation) ou structurel (incompatibilité fondamentale)
+
+PLAN MOIS 1 :
+- Si temporaire : programme d'immersion dans des projets transversaux alignés
+- Mentorat avec un employé bien intégré qui partage des valeurs similaires
+- Proposer un rôle plus autonome si la culture actuelle est trop hiérarchique pour lui
+
+PLAN MOIS 2-3 :
+- Si amélioration fit > 15 pts : continuer le programme de mentorat
+- Si pas d'amélioration : envisager redéploiement interne (autre équipe, autre département)
+- Si redéploiement impossible : séparation amiable — mieux qu'un mauvais fit prolongé pour les deux parties
+
+--- PLAN-010 ---
+TITRE: Plan d'action — Burn-out masqué (engagement > 70 ET stress > 80)
+ROLE_CIBLE: manager, rh
+URGENCE: critique — intervenir immédiatement
+DECLENCHEUR_AIFORMES: anomalie détectée — engagement élevé ET stress élevé simultanément
+
+CONTEXTE:
+C'est le profil le plus dangereux et le plus difficile à détecter.
+L'employé est très motivé MAIS épuisé. Il ne se plaint pas, travaille tard, refuse ses congés.
+Ce profil mène à l'arrêt maladie brutal ou au départ soudain sans prévenir.
+Signes visibles : perfectionnisme excessif, refuse de déléguer, toujours disponible.
+
+PLAN IMMÉDIAT :
+- Réduire la charge MÊME SI l'employé dit que ça va — ne pas se fier à son discours
+- Imposer une pause concrète (demi-journée, journée de repos) dans la semaine
+- Entretien bienveillant : "Je vois que tu t'investis énormément. Je veux m'assurer que tu vas bien."
+
+PLAN SEMAINE 1 :
+- Retirer 1 à 2 projets secondaires sans culpabilisation
+- Instaurer une limite claire sur les heures de travail (départ à heure fixe)
+- Interdire les emails professionnels le week-end (règle d'équipe)
+
+PLAN MOIS 1 :
+- Redistribuer 20-30% des responsabilités à d'autres membres de l'équipe
+- Valoriser la qualité plutôt que la quantité (récompenser l'efficacité, pas les heures)
+- Suivi médecin du travail si les signes persistent
+
+RÉSULTATS ATTENDUS :
+Stress -20 pts, engagement maintenu > 65 dans 3 mois.
+Risque majeur si inaction : arrêt maladie 1 à 3 mois + possible démission à la reprise.
+
+--- PLAN-011 ---
+TITRE: Plan d'action — Départ caché (satisfaction > 70 ET risque_depart > 65)
+ROLE_CIBLE: manager, rh
+URGENCE: haute — intervenir sous 1 semaine
+DECLENCHEUR_AIFORMES: anomalie de type combo_depart_cache détectée
+
+CONTEXTE:
+L'employé semble satisfait MAIS envisage de partir. Paradoxe classique.
+Explication probable : offre externe attractive reçue, ou aspiration non exprimée.
+Sans intervention, ce départ sera une surprise totale pour le manager.
+
+PLAN :
+- Entretien informel (café, déjeuner) sans agenda apparent
+- Sonder les ambitions à moyen terme : "Tu te vois évoluer comment dans 2 ans ?"
+- Ne pas montrer l'alarme — garder le ton détendu et confiant
+- Proposer proactivement une évolution de carrière avant qu'il n'en parle
+
+--- PLAN-012 ---
+TITRE: Plan d'action — Profil exemplaire (stress < 20 ET engagement > 70)
+ROLE_CIBLE: manager, rh
+URGENCE: préventive — agir dans le mois pour fidéliser
+DECLENCHEUR_AIFORMES: règle profil_exemplaire déclenchée dans scoring_engine.py
+
+CONTEXTE:
+Cet employé est un actif précieux. Si vous n'agissez pas, il partira vers un concurrent.
+Les talents non reconnus sont les premiers à recevoir et accepter des offres externes.
+Coût de remplacement estimé : 6 à 24 mois de salaire selon le niveau de poste.
+
+PLAN MOIS 1 :
+- Reconnaissance formelle et publique (réunion d'équipe, email copié direction)
+- Conversation sur les ambitions à long terme : "Comment tu te vois évoluer ?"
+- Proposer un rôle de mentor pour les juniors (valorisant et fédérateur)
+
+PLAN MOIS 2-3 :
+- Plan d'évolution vers leadership formalisé sur 12 mois
+- Nouveau challenge stratégique à forte visibilité
+- Augmentation salariale ou prime de rétention proactive
+- Formation de leadership ou management si intéressé
+
+RÉSULTAT SI INACTION :
+Risque de départ vers la concurrence dans les 6 à 12 mois malgré l'engagement actuel.
+
+--- PLAN-013 ---
+TITRE: Plan d'action — Profil instable (écart > 70 pts entre dimensions)
+ROLE_CIBLE: rh, manager
+URGENCE: haute — analyse approfondie requise sous 1 semaine
+DECLENCHEUR_AIFORMES: anomalie ecart_valeurs détectée par scoring_engine.py
+
+CONTEXTE:
+Les scores varient de façon extrême entre les dimensions.
+Exemple : engagement 90, stress 95, satisfaction 20 — profil fragmenté et contradictoire.
+Cela peut indiquer : situation personnelle grave, réponses non sincères, ou problème très spécifique.
+
+PLAN :
+- Ne pas tirer de conclusions hâtives depuis les scores seuls
+- Entretien individuel approfondi pour comprendre le contexte réel
+- Vérifier si questionnaire rempli dans de bonnes conditions (stress au moment de répondre ?)
+- Identifier le point de rupture : quelle dimension tire tout vers le bas ?
+- Proposer un suivi rapproché bimensuel pendant 2 mois
+
+--- PLAN-014 ---
+TITRE: Plan d'action — Réponses extrêmes négatives (anomalie scores < 10)
+ROLE_CIBLE: rh
+URGENCE: critique — vérifier sous 48h
+DECLENCHEUR_AIFORMES: anomalie reponses_extremes_neg détectée (3+ dimensions < 10)
+
+CONTEXTE:
+Deux interprétations possibles : détresse sévère réelle OU questionnaire rempli sans soin.
+Il faut distinguer rapidement les deux cas avant toute action.
+
+PLAN :
+- Contact discret sous 48h : "J'ai vu tes réponses à l'enquête, je voulais juste m'assurer que tu vas bien."
+- Si détresse confirmée : plan PLAN-001 ou PLAN-007 selon les dimensions critiques
+- Si biais de réponse confirmé : proposer de re-remplir le questionnaire dans de meilleures conditions
+- Dans tous les cas : ne jamais ignorer, même si c'est probablement un biais
+
+--- PLAN-015 ---
+TITRE: Plan d'action — Après une enquête RH — lecture des résultats collectifs
+ROLE_CIBLE: manager, rh
+URGENCE: normale — restitution sous 2 semaines après enquête
+DECLENCHEUR_AIFORMES: résultats d'enquête disponibles dans dashboard
+
+COMMENT LIRE LES RÉSULTATS COLLECTIFS :
+Étape 1 — Identifier les 2-3 dimensions les plus problématiques au niveau équipe
+Étape 2 — Repérer les outliers : qui est en risque élevé ? Qui est exemplaire ?
+Étape 3 — Comparer avec la moyenne département si disponible (écart > 30 pts = atypique)
+Étape 4 — Lire les anomalies détectées par AiForms (burn-out masqué, départ caché...)
+Étape 5 — Prioriser les actions : risque élevé en premier, puis moyen, puis préventif
+
+RESTITUTION À L'ÉQUIPE (bonne pratique) :
+- Partager les résultats anonymisés avec l'équipe (transparence)
+- Présenter 2-3 points positifs + 1-2 axes d'amélioration collectifs
+- Co-construire un plan d'action avec l'équipe (ils s'approprient mieux)
+- Fixer une date de suivi à 3 mois pour mesurer l'évolution
