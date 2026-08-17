@@ -9,8 +9,20 @@ import asyncio
 import edge_tts
 from faster_whisper import WhisperModel
 
-# Charger le modèle une seule fois au démarrage (pas à chaque requête)
-_whisper_model = WhisperModel("tiny", device="cpu", compute_type="int8")
+# Chargé à la demande, au premier appel vocal (pas au démarrage de Flask).
+# Résultat identique à avant, seul le moment du chargement change —
+# évite de consommer de la RAM au démarrage si la fonctionnalité vocale
+# n'est pas utilisée immédiatement (important sur Render, 512 Mo max).
+_whisper_model = None
+
+
+def _get_whisper_model():
+    global _whisper_model
+    if _whisper_model is None:
+        print("[VOICE] Chargement du modèle Whisper (tiny)...")
+        _whisper_model = WhisperModel("tiny", device="cpu", compute_type="int8")
+        print("[VOICE] Modèle Whisper prêt")
+    return _whisper_model
 
 
 def texte_vers_audio(texte: str, langue: str = "fr-FR") -> str:
@@ -43,7 +55,8 @@ def audio_vers_texte(fichier_audio) -> str:
             fichier_audio.save(tmp.name)
             tmp_path = tmp.name
 
-        segments, _ = _whisper_model.transcribe(
+        model = _get_whisper_model()
+        segments, _ = model.transcribe(
             tmp_path,
             language="fr",
             beam_size=1,          # plus rapide
