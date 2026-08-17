@@ -20,6 +20,14 @@ HF_API_URL = f"https://router.huggingface.co/hf-inference/models/{HF_REPO}/pipel
 HF_HEADERS = {"Authorization": f"Bearer {HF_TOKEN}"} if HF_TOKEN else {}
 
 
+# Fonction de compatibilité : gardée pour ne pas casser les imports existants
+# (scoring_engine.py l'appelle au démarrage pour "préchauffer" le modèle).
+# Ne fait plus rien de lourd puisque le modèle n'est plus chargé en local.
+def _get_model():
+    print("[SEMANTIC] Pas de préchargement nécessaire (embeddings via HF Inference API)")
+    return None
+
+
 def _get_embeddings_distant(textes, max_retries=3):
     """
     Récupère les embeddings d'une liste de textes via l'Inference API HF.
