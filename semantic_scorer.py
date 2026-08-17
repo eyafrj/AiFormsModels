@@ -2,20 +2,55 @@
 semantic_scorer.py
 Scoring sémantique basé sur sentence-transformers (paraphrase-multilingual)
 Fonctionne sur n'importe quelle phrase sans fine-tuning
+
+Version allégée pour Render (plan gratuit, 512 Mo RAM) :
+- Le modèle SentenceTransformer n'est PLUS chargé en local.
+- Les embeddings sont calculés à distance via HF Inference Providers.
 """
-from sentence_transformers import SentenceTransformer
+import os
+import time
+import requests
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 
-_model = None
+# ── Config Hugging Face Inference API ──────────────────────────────────────
+HF_TOKEN   = os.environ.get("HF_TOKEN")
+HF_REPO    = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+HF_API_URL = f"https://router.huggingface.co/hf-inference/models/{HF_REPO}/pipeline/feature-extraction"
+HF_HEADERS = {"Authorization": f"Bearer {HF_TOKEN}"} if HF_TOKEN else {}
 
-def _get_model():
-    global _model
-    if _model is None:
-        print("[SEMANTIC] Chargement paraphrase-multilingual-MiniLM-L12-v2...")
-        _model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
-        print("[SEMANTIC] Modèle chargé")
-    return _model
+
+def _get_embeddings_distant(textes, max_retries=3):
+    """
+    Récupère les embeddings d'une liste de textes via l'Inference API HF.
+    Accepte un seul texte (str) ou une liste de textes.
+    Retourne un array numpy (n_textes, 384).
+    """
+    if isinstance(textes, str):
+        textes = [textes]
+
+    for tentative in range(max_retries):
+        try:
+            response = requests.post(
+                HF_API_URL,
+                headers=HF_HEADERS,
+                json={"inputs": textes, "options": {"wait_for_model": True}},
+                timeout=30
+            )
+            if response.status_code == 503:
+                data = response.json()
+                wait = data.get("estimated_time", 5)
+                print(f"[SEMANTIC] Modèle en cours de chargement sur HF, attente {wait:.0f}s...")
+                time.sleep(min(wait, 20))
+                continue
+            response.raise_for_status()
+            result = response.json()
+            return np.array(result)
+        except requests.exceptions.RequestException as e:
+            print(f"[SEMANTIC] Erreur appel HF (tentative {tentative+1}/{max_retries}) : {e}")
+            time.sleep(2)
+    return None
+
 
 # Phrases de référence avec scores connus par dimension
 REFERENCES = {
@@ -93,28 +128,36 @@ REFERENCES = {
     ],
 }
 
-# Cache des embeddings de référence
+# Cache des embeddings de référence (calculés une seule fois par dimension)
 _ref_embeddings_cache = {}
+
 
 def _get_ref_embeddings(dimension):
     if dimension in _ref_embeddings_cache:
         return _ref_embeddings_cache[dimension]
-    model = _get_model()
-    refs  = REFERENCES.get(dimension, REFERENCES['engagement'])
+    refs    = REFERENCES.get(dimension, REFERENCES['engagement'])
     phrases = [r[0] for r in refs]
     scores  = [r[1] for r in refs]
-    embeddings = model.encode(phrases)
+    embeddings = _get_embeddings_distant(phrases)
+    if embeddings is None:
+        return None, None
     _ref_embeddings_cache[dimension] = (embeddings, scores)
     return embeddings, scores
+
 
 def scorer_semantique(texte, dimension='engagement'):
     """Score un texte par similarité sémantique avec les phrases de référence."""
     if not texte or len(texte.strip()) < 3:
         return 50.0
     try:
-        model = _get_model()
-        emb_texte = model.encode([texte])
+        emb_texte = _get_embeddings_distant(texte)
+        if emb_texte is None:
+            print("[SEMANTIC] Embedding distant indisponible, score neutre renvoyé")
+            return 50.0
+
         ref_embeddings, ref_scores = _get_ref_embeddings(dimension)
+        if ref_embeddings is None:
+            return 50.0
 
         sims = cosine_similarity(emb_texte, ref_embeddings)[0]
 
