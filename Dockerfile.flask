@@ -36,5 +36,10 @@ COPY scoring_config.json .
 # ── Exposer le port 5000 ──────────────────────────────────────────
 EXPOSE 5000
 
+# Pour Render: démarrer le chargement des modèles en arrière-plan après le bind
+# Le serveur s'ouvrira sur $PORT immédiatement ; l'init lourde se fera en tâche
+# de fond. Localement, ASYNC_INIT n'est pas défini et le comportement reste le même.
+ENV ASYNC_INIT=1
+
 # ── Démarrer Flask ────────────────────────────────────────────────
 CMD ["python", "flask_api.py"]

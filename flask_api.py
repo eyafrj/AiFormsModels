@@ -28,14 +28,10 @@ from chatbot.chatbot_engine import repondre, _get_notifications
 from chatbot.workflow_engine import detecter_workflow, executer_workflow
 from chatbot.voice_handler import audio_vers_texte, texte_vers_audio
 
-# ─── Initialisation RAG au démarrage Flask (une seule fois) ──────────────────
-try:
-    from chatbot.rag_engine import init_rag
-    init_rag()
-    print("[RAG] Embedder et collection prets")
-except Exception as e:
-    print(f"[RAG] Init Flask echouee : {e}")
-
+# RAG and ML models are initialized by init_models()
+# This function can be run either synchronously (default) or in background when
+# ASYNC_INIT=1 is set in the environment (used for Render to let the server bind
+# the port before heavy model loading to avoid deploy-time timeouts/OOM kills).
 app = Flask(__name__)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
@@ -43,24 +39,57 @@ CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 # ─────────────────────────────────────────────
-# Charger le modèle
+# Init lazy/configurable des modèles et RAG
 # ─────────────────────────────────────────────
 model = None
 config = None
+FEATURES = []
+model_ready = False
+rag_ready = False
 
-try:
-    with open("model.pkl", "rb") as f:
-        model = pickle.load(f)
 
-    with open("model_config.json", "r") as f:
-        config = json.load(f)
+def init_models():
+    """Initialise le RAG et les modèles ML. Peut être appelé en arrière-plan.
+    Définit les flags model_ready et rag_ready pour indiquer l'état.
+    """
+    global model, config, FEATURES, model_ready, rag_ready
 
-    print("✅ Modèle ML chargé")
+    # Initialiser RAG
+    try:
+        from chatbot.rag_engine import init_rag
+        try:
+            init_rag()
+            rag_ready = True
+            print("[RAG] Embedder et collection prets")
+        except Exception as e:
+            print(f"[RAG] Init echouee : {e}")
+    except Exception as e:
+        print(f"[RAG] Import/init échoué : {e}")
 
-except Exception as e:
-    print(f"❌ ERREUR: {e}")
+    # Charger le modèle ML
+    try:
+        with open("model.pkl", "rb") as f:
+            model = pickle.load(f)
 
-FEATURES = config["features"] if config else []
+        with open("model_config.json", "r") as f:
+            config = json.load(f)
+
+        FEATURES = config.get("features", []) if config else []
+        model_ready = True
+        print("✅ Modèle ML chargé")
+
+    except Exception as e:
+        print(f"❌ ERREUR chargement modele: {e}")
+
+
+@app.route('/health', methods=['GET'])
+def health():
+    """Status endpoint useful for Render health checks and troubleshooting."""
+    return jsonify({
+        'ready': bool(model_ready and rag_ready),
+        'model_ready': bool(model_ready),
+        'rag_ready': bool(rag_ready)
+    })
 
 # ─────────────────────────────────────────────
 # Mapping niveau poste
@@ -719,6 +748,19 @@ def rapport_pdf():
 # ─────────────────────────────────────────────
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
+
+    # Contrôle si l'init doit être asynchrone (utile en production/Render)
+    async_init = os.environ.get("ASYNC_INIT", "0") == "1"
+
+    if async_init:
+        import threading
+        t = threading.Thread(target=init_models, daemon=True)
+        t.start()
+        print("[INIT] Lancement de init_models() en arrière-plan (ASYNC_INIT=1)")
+    else:
+        # Comportement par défaut : init synchrones (conserve l'expérience locale actuelle)
+        init_models()
+
     socketio.run(
         app,
         host="0.0.0.0",
