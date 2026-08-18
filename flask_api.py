@@ -48,11 +48,49 @@ model_ready = False
 rag_ready = False
 
 
+def download_models_if_needed():
+    """Télécharge les modèles depuis GitHub Releases si MODEL_BASE_URL est défini
+    et que les fichiers n'existent pas localement. Utile pour Render (Free/Starter)
+    où l'image Docker ne contient pas les gros fichiers .pkl/.pt.
+    """
+    base_url = os.environ.get("MODEL_BASE_URL", "").rstrip("/")
+    if not base_url:
+        return  # Pas de téléchargement nécessaire (local ou image complète)
+
+    import urllib.request
+
+    models_to_fetch = [
+        "model.pkl",
+        "scoring_models.pkl",
+        "sbert_mlp_model.pt",
+        "sbert_mlp_config.pkl",
+        "isolation_forest.pkl",
+        "poids_fusion_par_dimension.pkl",
+        "model_config.json",
+        "scoring_config.json",
+    ]
+
+    for filename in models_to_fetch:
+        if not os.path.exists(filename):
+            url = f"{base_url}/{filename}"
+            print(f"[MODELS] Téléchargement de {filename} depuis {url} ...")
+            try:
+                urllib.request.urlretrieve(url, filename)
+                print(f"[MODELS] ✅ {filename} téléchargé")
+            except Exception as e:
+                print(f"[MODELS] ❌ Échec téléchargement {filename}: {e}")
+        else:
+            print(f"[MODELS] ✓ {filename} déjà présent")
+
+
 def init_models():
     """Initialise le RAG et les modèles ML. Peut être appelé en arrière-plan.
     Définit les flags model_ready et rag_ready pour indiquer l'état.
     """
     global model, config, FEATURES, model_ready, rag_ready
+
+    # Télécharger les modèles si nécessaire (Render avec MODEL_BASE_URL)
+    download_models_if_needed()
 
     # Initialiser RAG
     try:
