@@ -1,0 +1,84 @@
+{
+  "features_fit": [
+    "Age",
+    "NumCompaniesWorked",
+    "TotalWorkingYears",
+    "YearsInCurrentRole",
+    "YearsSinceLastPromotion",
+    "YearsWithCurrManager",
+    "JobLevel",
+    "StockOptionLevel",
+    "Education",
+    "EducationField_enc",
+    "Department_enc",
+    "JobRole_enc",
+    "MonthlyIncome",
+    "PercentSalaryHike"
+  ],
+  "features_risque": [
+    "Age",
+    "OverTime_enc",
+    "DistanceFromHome",
+    "BusinessTravel_enc",
+    "JobLevel",
+    "MonthlyIncome",
+    "NumCompaniesWorked",
+    "YearsAtCompany",
+    "YearsSinceLastPromotion",
+    "YearsWithCurrManager",
+    "StockOptionLevel",
+    "TrainingTimesLastYear",
+    "MaritalStatus_enc",
+    "EnvironmentSatisfaction",
+    "JobInvolvement",
+    "JobSatisfaction",
+    "RelationshipSatisfaction",
+    "WorkLifeBalance"
+  ],
+  "encoders": {
+    "BusinessTravel": [
+      "Non-Travel",
+      "Travel_Frequently",
+      "Travel_Rarely"
+    ],
+    "Department": [
+      "Human Resources",
+      "Research & Development",
+      "Sales"
+    ],
+    "EducationField": [
+      "Human Resources",
+      "Life Sciences",
+      "Marketing",
+      "Medical",
+      "Other",
+      "Technical Degree"
+    ],
+    "Gender": [
+      "Female",
+      "Male"
+    ],
+    "JobRole": [
+      "Healthcare Representative",
+      "Human Resources",
+      "Laboratory Technician",
+      "Manager",
+      "Manufacturing Director",
+      "Research Director",
+      "Research Scientist",
+      "Sales Executive",
+      "Sales Representative"
+    ],
+    "MaritalStatus": [
+      "Divorced",
+      "Married",
+      "Single"
+    ],
+    "OverTime": [
+      "No",
+      "Yes"
+    ]
+  },
+  "metriques": {
+    "engagement": {
+      "methode": 

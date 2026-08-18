@@ -1,0 +1,44 @@
+{
+  "features": [
+    "anciennete_mois",
+    "type_contrat_enc",
+    "nb_absences",
+    "nb_retards",
+    "jours_absence",
+    "solde_conges",
+    "performance",
+    "heures_sup",
+    "taux_objectifs",
+    "faute_disciplinaire",
+    "nb_reclamations_actives",
+    "niveau_poste",
+    "action_demandee_enc",
+    "eligible_anciennete",
+    "eligible_reclamation",
+    "eligible_conge",
+    "eligible_teletravail",
+    "eligible_formation",
+    "sans_faute",
+    "score_profil",
+    "score_anciennete",
+    "score_absences",
+    "eligible_global"
+  ],
+  "contrat_classes": [
+    "CDI",
+    "CDD",
+    "Stage",
+    "Freelance"
+  ],
+  "action_classes": [
+    "demission",
+    "reclamation_salaire",
+    "conge_annuel",
+    "teletravail",
+    "formation"
+  ],
+  "accuracy": 0.9726,
+  "model_type": "RandomForestClassifier",
+  "trained_samples": 3470,
+  "description": "Modele enrichi - regles metier integrees comme features"
+}
